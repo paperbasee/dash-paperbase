@@ -88,6 +88,21 @@ export const WHATS_NEW_MAX_ENTRIES = 30;
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    id: "2026-12-05-custom-plans-on-billing",
+    date: "2026-12-05",
+    version: "4.208.0",
+    tag: "new",
+    title: {
+      en: "Custom plans on the Billing page",
+      bn: "বিলিং পাতায় কাস্টম প্ল্যান",
+    },
+    body: {
+      en: "A shop on a custom plan agreed with Paperbase now sees it on the Billing page: managed by Paperbase, with no renewal date and nothing to pay there. It runs until either side ends it with notice.",
+      bn: "Paperbase-এর সাথে চুক্তি করা কাস্টম প্ল্যানের দোকান এখন বিলিং পাতায় সেটি দেখতে পায়: Paperbase পরিচালিত, নবায়নের কোনো তারিখ নেই, সেখানে কিছু পরিশোধ করারও নেই। যেকোনো পক্ষ নোটিশ দিয়ে শেষ না করা পর্যন্ত এটি চলে।",
+    },
+    href: "/settings?tab=billing",
+  },
+  {
     id: "2026-11-26-a-new-home-page",
     date: "2026-11-26",
     version: "4.207.3",
@@ -505,20 +520,5 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
       en: "If Paperbase stops answering while you sign in or work, the dashboard waits on the \"Unable to connect\" page and opens by itself once Paperbase is back. You no longer need to sign in again.",
       bn: "সাইন ইন বা কাজের সময় Paperbase সাড়া না দিলে ড্যাশবোর্ড \"সংযোগ করা যাচ্ছে না\" পাতায় অপেক্ষা করে, আর Paperbase ফিরলেই নিজে থেকে খুলে যায়। আর আবার সাইন ইন করতে হবে না।",
     },
-  },
-  {
-    id: "2026-10-09-round-ticks-on-billing",
-    date: "2026-10-09",
-    version: "4.187.1",
-    tag: "improved",
-    title: {
-      en: "Round ticks on the Billing page",
-      bn: "বিলিং পাতায় গোল টিক চিহ্ন",
-    },
-    body: {
-      en: "What your plan gives, on the Billing page, now has the same round green ticks as the Plans page.",
-      bn: "বিলিং পাতায় আপনার প্ল্যানে কী আছে, তাতে এখন প্ল্যান পাতার মতোই সবুজ গোল টিক চিহ্ন।",
-    },
-    href: "/settings?tab=billing",
   },
 ];
