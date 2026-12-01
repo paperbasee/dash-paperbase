@@ -166,8 +166,46 @@ describe("the band", () => {
   });
 });
 
+describe("a contract with Paperbase (api 1.225.0)", () => {
+  const started = "2026-10-09T03:54:00Z";
+
+  it("running with no end: its own lane, no time counted, nothing to pay", () => {
+    const band = billingBand(
+      sub({ is_contract: true, ends_at: null }),
+      null,
+      overview({ period: { starts_at: started, ends_at: null } }),
+      NOW,
+    );
+    expect(band).toEqual({
+      lane: "contract",
+      daysLeft: null,
+      hoursLeft: null,
+      periodDays: null,
+      nextDue: null,
+      payment: null,
+      action: null,
+      next: null,
+    });
+  });
+
+  it("ended, it counts down to its end and offers to pay, as any plan", () => {
+    const end = at(NOW + 3 * DAY);
+    const band = billingBand(
+      sub({ is_contract: true, ends_at: end }),
+      null,
+      overview({ period: { starts_at: started, ends_at: end } }),
+      NOW,
+    );
+    expect([band.lane, band.daysLeft, band.action]).toEqual(["endingSoon", 3, "pay"]);
+  });
+});
+
 describe("payRefusal: why the API would not start a payment", () => {
   const refused = (code: string) => new ApiHttpError("refused", 400, { code, detail: "In English." });
+
+  it("names a contract with Paperbase: nothing to pay here", () => {
+    expect(payRefusal(refused("contract_plan"))).toBe("contract");
+  });
 
   it("names a payment still being checked", () => {
     expect(payRefusal(refused("payment_waiting"))).toBe("waiting");

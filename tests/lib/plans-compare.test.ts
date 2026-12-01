@@ -191,6 +191,13 @@ describe("a card's button (owner, 2026-10-03; paying early, 2026-10-09; to the m
     expect(nextStart(null)).toBeNull();
   });
 
+  it("none on a contract running with no end: nothing is paid here", () => {
+    const contract = { ...on, endsAt: null, msLeft: 0 };
+    expect(cardAction(contract, essential.monthly!)).toBeNull();
+    expect(cardAction(contract, premium.yearly!)).toBeNull();
+    expect(switchOpens(contract)).toBeNull();
+  });
+
   it("select on a trial's plan, on every other plan, and with no plan", () => {
     expect(cardAction({ ...on, trial: true }, essential.monthly!)).toBe("select");
     expect(cardAction(null, premium.monthly!)).toBe("select");

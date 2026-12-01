@@ -84,7 +84,7 @@ export type CurrentPlan = {
   id: string;
   name: string;
   trial: boolean;
-  /** ISO 8601. */
+  /** ISO 8601; null for a contract with Paperbase running with no end. */
   endsAt: string | null;
   msLeft: number;
   /** ISO 8601. */
@@ -104,14 +104,14 @@ const DAY_MS = 86_400_000;
  * more than PAY_AHEAD_DAYS to run, no card has one; in its last week its own card renews, its other
  * cycle and the other plans switch -- the new period starting the moment the current one ends. None
  * once the next period is paid. On a trial, with no plan, or once the plan has ended, every plan is
- * chosen like any other.
+ * chosen like any other. None on a contract with Paperbase running with no end: it is paid by invoice, not here.
  */
 export function cardAction(
   current: CurrentPlan | null,
   plan: Plan,
 ): "renew" | "switchToYearly" | "switchToMonthly" | "switchTo" | "select" | null {
   if (!current || current.trial) return "select";
-  if (current.paidUntil) return null;
+  if (!current.endsAt || current.paidUntil) return null;
   if (current.msLeft > PAY_AHEAD_DAYS * DAY_MS) return null;
   if (plan.public_id === current.id) return "renew";
   if (plan.name !== current.name) return "switchTo";

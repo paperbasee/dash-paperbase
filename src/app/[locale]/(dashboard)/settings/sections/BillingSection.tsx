@@ -4,7 +4,8 @@
  * Settings > Billing (owner, 2026-10-09: design B, "like Shopify"): a band saying where the plan
  * stands -- the days left as a ring, and the one thing to do now -- then products, price and what
  * has been paid, the payments, what the plan gives, what paying yearly would save, and Enterprise for
- * Premium merchants (phase 5.10: a talk on WhatsApp, the API deciding whether it shows). The plan's
+ * Premium merchants (phase 5.10: a talk on WhatsApp, the API deciding whether it shows). A contract with Paperbase
+ * running with no end (api 1.225.0) shows no list price and no yearly offer: its price is the one agreed. The plan's
  * state is /auth/me/'s, as the dashboard's banners read it; the rest is GET billing/overview/ and
  * Paperbase's plans. The owner's power (Paperbase support reads it without the buttons).
  */
@@ -48,7 +49,8 @@ export default function BillingSection({ hidden }: { hidden: boolean }) {
   const ready = sub && overview.data && plans.data;
 
   const plan = ready ? (plans.data.find((row) => row.public_id === sub.plan_public_id) ?? null) : null;
-  const offer = plan && plans.data ? yearlyOffer(plans.data, plan) : null;
+  const contract = sub?.is_contract === true && !sub.ends_at;
+  const offer = plan && plans.data && !contract ? yearlyOffer(plans.data, plan) : null;
   const enterprise = ready && overview.data.enterprise?.shown ? overview.data.enterprise : null;
 
   async function pay() {
@@ -108,7 +110,7 @@ export default function BillingSection({ hidden }: { hidden: boolean }) {
               payError={payError}
               onPay={() => void pay()}
             />
-            <BillingTiles overview={overview.data} plan={plan} yearly={offer?.plan ?? null} />
+            <BillingTiles overview={overview.data} plan={contract ? null : plan} yearly={offer?.plan ?? null} />
             <div className="flex flex-wrap items-start gap-5">
               <PaymentTimeline payments={overview.data.payments} className="min-w-0 flex-[999_1_420px]" />
               {plan || enterprise ? (

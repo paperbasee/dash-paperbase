@@ -2423,6 +2423,11 @@
           "next": "Next payment: {amount} on {next}.",
           "nextPaid": "Paid ahead: {plan} · {cycle}, {start} to {end}."
         },
+        "contract": {
+          "pill": "Custom plan",
+          "line": "Custom plan, managed by Paperbase. No renewal date.",
+          "next": "It runs until either side ends it with notice."
+        },
         "endingSoon": {
           "pill": "{count, plural, =0 {{hours, plural, =0 {Ends within the hour} one {Ends in # hour} other {Ends in # hours}}} one {Ends in # day} other {Ends in # days}}",
           "line": "Paid until {end}.",
@@ -3767,7 +3772,8 @@
   },
   "billingPay": {
     "waiting": "Your last payment is still being checked. You can pay again once we approve or refuse it.",
-    "planGone": "This plan is not offered any more. Pick another plan."
+    "planGone": "This plan is not offered any more. Pick another plan.",
+    "contract": "Your plan is a contract managed by Paperbase: there is nothing to pay here. Talk to us to change it."
   },
   "plansPage": {
     "title": "Choose your plan",

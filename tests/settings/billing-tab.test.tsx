@@ -199,6 +199,19 @@ describe("the band", () => {
     expect(html).not.toContain('href="/plans"');
   });
 
+  it("a contract running with no end: managed by Paperbase, no time counted, nothing to pay", () => {
+    const contract = sub({ is_contract: true, ends_at: null });
+    const data = { ...overview, period: { starts_at: "2026-10-09T03:54:00Z", ends_at: null } };
+    const html = band(contract, null, data);
+    expect(text(html)).toContain("Premium · Monthly Custom plan");
+    expect(text(html)).toContain("Custom plan, managed by Paperbase. No renewal date.");
+    expect(text(html)).toContain("It runs until either side ends it with notice.");
+    expect(html).not.toContain("days left");
+    expect(html).not.toContain("Pay ");
+    expect(html).not.toContain('href="/plans"');
+    expect(text(band(contract, null, data, "bn"))).toContain("কাস্টম প্ল্যান");
+  });
+
   it("speaks Bangla, in Bangla digits, in every state", () => {
     const next = { plan: "Premium", plan_public_id: "p", billing_cycle: "monthly" as const, starts_at: "2026-10-22T03:54:00Z", ends_at: "2026-11-21T03:54:00Z" };
     const states: [MeSubscription, "REJECTED" | "PENDING_REVIEW" | null][] = [
@@ -211,6 +224,7 @@ describe("the band", () => {
       [sub({ subscription_status: "PENDING_REVIEW" }), "PENDING_REVIEW"],
       [sub({ subscription_status: "REJECTED" }), "REJECTED"],
       [sub({ subscription_status: "NONE", plan: null }), null],
+      [sub({ is_contract: true, ends_at: null }), null],
     ];
     for (const [subscription, latest] of states) {
       const data = { ...overview, period: periodOf(subscription), payments: [payment({ status: "pending" }), payment({ status: "failed" })] };

@@ -7,7 +7,7 @@
  * Each is drawn from what it is given (lib/billing, lib/plans-compare), so the tests draw every state.
  */
 import { useLocale, useTranslations } from "next-intl";
-import { AlertTriangle, Check, Clock, CreditCard, Loader2, XCircle, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Check, Clock, CreditCard, Handshake, Loader2, XCircle, type LucideIcon } from "lucide-react";
 
 import { DeferredNavLink } from "@/components/navigation/DeferredNavLink";
 import { Button } from "@/components/ui/button";
@@ -34,6 +34,7 @@ const CARD = "rounded-card border border-border bg-card p-5";
 /** Each lane's colour: the ring, the pill, and the mark when no days are counted. */
 const TONE: Record<BandLane, { ring: string; pill: string }> = {
   active: { ring: "stroke-emerald-400", pill: "bg-emerald-400/15 text-emerald-300" },
+  contract: { ring: "stroke-emerald-400", pill: "bg-emerald-400/15 text-emerald-300" },
   trial: { ring: "stroke-sky-400", pill: "bg-sky-400/15 text-sky-300" },
   endingSoon: { ring: "stroke-amber-400", pill: "bg-amber-400/15 text-amber-300" },
   checking: { ring: "stroke-sky-400", pill: "bg-sky-400/15 text-sky-300" },
@@ -43,6 +44,7 @@ const TONE: Record<BandLane, { ring: string; pill: string }> = {
 };
 
 const MARK: Partial<Record<BandLane, LucideIcon>> = {
+  contract: Handshake,
   checking: Clock,
   notFound: AlertTriangle,
   expired: XCircle,

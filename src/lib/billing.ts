@@ -9,7 +9,8 @@
  * (PAY_AHEAD_DAYS), after it ends, and after a payment not found: approved before the end, a period
  * paid early starts the moment the current one ends, so no time is lost (api billing
  * activate_subscription; plans-compare `cardAction` holds the same rule). Once the next period is
- * paid, nothing is ending and nothing is asked.
+ * paid, nothing is ending and nothing is asked. A contract with Paperbase running with no end (api 1.225.0) has a lane of
+ * its own: no time counted, nothing to pay here.
  */
 import api from "@/lib/api";
 import { apiErrorCode } from "@/lib/api-client";
@@ -37,8 +38,8 @@ export interface BillingPayment {
 }
 
 export interface BillingOverview {
-  /** The period in force, its exact start and end (ISO 8601); none without a plan. */
-  period: { starts_at: string; ends_at: string } | null;
+  /** The period in force, its exact start and end (ISO 8601); none without a plan. No end on a contract running with none. */
+  period: { starts_at: string; ends_at: string | null } | null;
   /**
    * The shop's fraud checks that asked the couriers today (Bangladesh's day), against its plan's
    * daily number (Django admin; null when it names none). `included`: the plan has fraud checks.
@@ -130,7 +131,7 @@ export function formatBillingMonth(value: string, locale: string): string {
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 
-export type BandLane = "active" | "endingSoon" | "trial" | "expired" | "checking" | "notFound" | "none";
+export type BandLane = "active" | "contract" | "endingSoon" | "trial" | "expired" | "checking" | "notFound" | "none";
 
 export interface Band {
   lane: BandLane;
@@ -173,9 +174,10 @@ export function billingBand(
   const left = status === "ACTIVE" && sub.ends_at ? Math.max(0, Date.parse(sub.ends_at) - now) : null;
 
   let lane = LANES[resolveSubscriptionUIState(sub.subscription_status, latestPaymentStatus, sub.is_trial === true)];
+  if (lane === "active" && sub.is_contract === true && !sub.ends_at) lane = "contract";
   if (lane === "active" && !next && left !== null && left <= PAY_AHEAD_DAYS * DAY_MS) lane = "endingSoon";
 
-  const period = overview.period;
+  const period = overview.period?.ends_at ? { starts_at: overview.period.starts_at, ends_at: overview.period.ends_at } : null;
   const about = lane === "checking" ? "pending" : lane === "notFound" ? "failed" : null;
   return {
     lane,
@@ -195,11 +197,12 @@ export function billingBand(
 }
 
 /** Why the API would not start a payment, as a key of the `billingPay` words; null for anything else. */
-export type PayRefusal = "waiting" | "planGone";
+export type PayRefusal = "waiting" | "planGone" | "contract";
 
 const PAY_REFUSALS: Record<string, PayRefusal> = {
   payment_waiting: "waiting",
   plan_unavailable: "planGone",
+  contract_plan: "contract",
 };
 
 export function payRefusal(error: unknown): PayRefusal | null {

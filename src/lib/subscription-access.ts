@@ -26,6 +26,11 @@ export interface MeSubscription {
   /** True while the store is on the free trial granted at signup. */
   is_trial?: boolean;
   /**
+   * A contract with Paperbase (api 1.225.0; guidelines/contract-plan-plan.md): "Custom plan, managed by Paperbase"
+   * while it runs with no end (`ends_at` null); ended, its end is shown as any plan's.
+   */
+  is_contract?: boolean;
+  /**
    * State of the latest DB ACTIVE subscription row (if any).
    * When renewal is PENDING_REVIEW, this can be ACTIVE while `subscription_status` stays PENDING_REVIEW.
    */
