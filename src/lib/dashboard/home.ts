@@ -51,6 +51,27 @@ export async function fetchCourierBalance(): Promise<CourierBalance> {
 }
 
 /**
+ * Each "right now" step as the order list's filters. The home page links to them and the Orders
+ * page's step cards set them, so the two pages always open the same orders for the same number.
+ */
+export const ORDER_STEP_FILTERS = {
+  pending: { status: "pending" },
+  payment_pending: { status: "payment_pending" },
+  to_send: { status: "confirmed", delivery_status: "not_dispatched" },
+  in_transit: { delivery_status: "in_transit" },
+  stuck: { queue: "stuck" },
+  delivered_today: { queue: "delivered_today" },
+  returned_recently: { queue: "returned_recently" },
+} as const satisfies Record<string, Record<string, string>>;
+
+export type OrderStep = keyof typeof ORDER_STEP_FILTERS;
+
+/** The order list a step opens, as a link (`/orders?status=confirmed&delivery_status=not_dispatched`). */
+export function orderStepHref(step: OrderStep): string {
+  return `/orders?${new URLSearchParams(ORDER_STEP_FILTERS[step])}`;
+}
+
+/**
  * The orders list's named views the home page opens (`/orders?queue=...`), each the same
  * query as its home count (API orders/queues.py).
  */

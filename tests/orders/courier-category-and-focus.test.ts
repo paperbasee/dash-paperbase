@@ -46,7 +46,8 @@ describe("deleting a category that still has products", () => {
 });
 
 describe("Send to courier", () => {
-  const page = read("src/app/[locale]/(dashboard)/orders/page.tsx");
+  // The send and its watch moved out of the list into the order panel's actions (2026-12-02).
+  const page = read("src/app/[locale]/(dashboard)/orders/_components/useOrderActions.ts");
 
   test("a send that ends without a parcel says so, with the order's own reason", () => {
     const poll = page.slice(page.indexOf("async function pollOrder"));

@@ -4,14 +4,6 @@ import { useMemo } from "react";
 import { AlertTriangle, Clock, Loader2, RefreshCw } from "lucide-react";
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -332,9 +324,7 @@ export function AdvicePanel({ risk }: { risk: FraudRisk }) {
   );
 }
 
-export type FraudCheckDialogProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+export type FraudCheckReportProps = {
   phone: string | null | undefined;
   response: unknown;
   loading: boolean;
@@ -360,7 +350,7 @@ export function CheckedBar({
   checkedAt,
   onCheckAgain,
   checkingAgain = false,
-}: Pick<FraudCheckDialogProps, "checkedAt" | "onCheckAgain" | "checkingAgain">) {
+}: Pick<FraudCheckReportProps, "checkedAt" | "onCheckAgain" | "checkingAgain">) {
   const t = useTranslations("fraudCheck");
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
@@ -416,9 +406,13 @@ export function HistoryPanel({ history }: { history: PhoneHistory }) {
   );
 }
 
-export function FraudCheckDialog({
-  open,
-  onOpenChange,
+/**
+ * An order's fraud check, as the fraud check pop-up showed it (owner, 2026-12-02: "the fraud checker
+ * panel design will be like this"), now the order panel's Fraud Check tab: the number, when it was
+ * checked and Check again, what the colour means, the four counts, each courier, other merchants'
+ * reports and Paperbase history.
+ */
+export function FraudCheckReport({
   phone,
   response,
   loading,
@@ -429,153 +423,133 @@ export function FraudCheckDialog({
   checkedAt,
   onCheckAgain,
   checkingAgain,
-}: FraudCheckDialogProps) {
-  const tCommon = useTranslations("common");
+}: FraudCheckReportProps) {
   const t = useTranslations("fraudCheck");
   const summary = useMemo(() => parseSummary(response), [response]);
   const couriers = useMemo(() => parseCouriers(response), [response]);
   const reports = useMemo(() => parseReports(response), [response]);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        showCloseButton={false}
-        className="max-h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] max-w-2xl overflow-y-auto sm:w-full"
-      >
-        <DialogClose
-          className={cn(
-            "absolute right-4 top-4 z-10 text-sm font-medium text-muted-foreground transition-colors",
-            "hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          )}
-        >
-          {tCommon("close")}
-        </DialogClose>
-        <DialogHeader className="pr-14">
-          <DialogTitle>{t("title")}</DialogTitle>
-          <DialogDescription>{t("phone", { phone: phone || "—" })}</DialogDescription>
-        </DialogHeader>
+    <div className="space-y-3">
+      <p className="text-sm text-muted-foreground">{t("phone", { phone: phone || "—" })}</p>
+      {loading ? null : (
+        <CheckedBar checkedAt={checkedAt} onCheckAgain={onCheckAgain} checkingAgain={checkingAgain} />
+      )}
 
-        <div className="space-y-3 p-3 sm:p-4">
-          {loading ? null : (
-            <CheckedBar checkedAt={checkedAt} onCheckAgain={onCheckAgain} checkingAgain={checkingAgain} />
-          )}
-
-          {warningText ? (
-            <div className="flex items-start gap-2 rounded-ui border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-              <div className="min-w-0">{warningText}</div>
-            </div>
-          ) : null}
-
-          {errorText ? (
-            <div className="flex items-start gap-2 rounded-ui border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-              <div className="min-w-0">{errorText}</div>
-            </div>
-          ) : null}
-
-          {loading ? (
-            <div className="flex min-h-[14rem] items-center justify-center py-8">
-              <Loader2 className="size-8 animate-spin text-muted-foreground" aria-hidden />
-            </div>
-          ) : (
-            <>
-              {risk ? <AdvicePanel risk={risk} /> : null}
-              <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-                <Tile
-                  label={t("totalParcels")}
-                  value={summary.total === null ? "—" : String(summary.total)}
-                />
-                <Tile
-                  label={t("success")}
-                  value={summary.success === null ? "—" : String(summary.success)}
-                  tone="success"
-                />
-                <Tile
-                  label={t("cancelled")}
-                  value={summary.cancelled === null ? "—" : String(summary.cancelled)}
-                  tone="danger"
-                />
-                <Tile
-                  label={t("successRatio")}
-                  value={
-                    summary.successRatioPct === null
-                      ? "—"
-                      : `${summary.successRatioPct.toFixed(2)}%`
-                  }
-                />
-              </div>
-
-              <div className="rounded-card border border-border bg-card">
-                <div className="overflow-x-auto md:overflow-x-hidden">
-                  <div className="min-w-[520px] md:min-w-0">
-                    {/* The courier is its logo alone (owner, 2026-09-30: "remove the courier name,
-                        only show the logos"); its name stays for hover and screen readers. */}
-                    <div className="grid grid-cols-12 gap-0 border-b border-border bg-muted/40 px-2 py-1 text-[11px] font-semibold text-muted-foreground">
-                      <div className="col-span-4">{t("colCourier")}</div>
-                      <div className="col-span-2">{t("colTotal")}</div>
-                      <div className="col-span-2">{t("colSuccess")}</div>
-                      <div className="col-span-2">{t("colCancelled")}</div>
-                      <div className="col-span-2 text-left">{t("colRatio")}</div>
-                    </div>
-
-                    {couriers.length === 0 ? (
-                      <div className="px-4 py-6 text-sm text-muted-foreground">
-                        {t("noCouriers")}
-                      </div>
-                    ) : (
-                      <div className="divide-y divide-border">
-                        {couriers.map((c) => {
-                          const pct = c.successRatioPct;
-                          const pctText = pct === null ? "—" : `${pct.toFixed(1)}%`;
-                          const key = normalizeCourierKey(c.name);
-                          return (
-                            <div
-                              key={key || c.name}
-                              className="grid grid-cols-12 items-center gap-0 px-2 py-1 text-[13px] leading-none"
-                            >
-                              <div className="col-span-4">
-                                <CourierLogo
-                                  name={c.name}
-                                  logoUrl={c.logoUrl}
-                                  sizeClassName="h-9 w-24"
-                                />
-                              </div>
-                              <div className="col-span-2 text-foreground">
-                                {c.total === null ? "—" : c.total}
-                              </div>
-                              <div className="col-span-2 text-emerald-600">
-                                {c.success === null ? "—" : c.success}
-                              </div>
-                              <div className="col-span-2 text-red-600">
-                                {c.cancelled === null ? "—" : c.cancelled}
-                              </div>
-                              <div className="col-span-2 flex items-center justify-start gap-3">
-                                <span
-                                  className={cn(
-                                    "min-w-[48px] text-left text-[13px] font-semibold",
-                                    ratioColor(pct)
-                                  )}
-                                >
-                                  {pctText}
-                                </span>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {reports.length > 0 ? <ReportsPanel reports={reports} /> : null}
-              {history ? <HistoryPanel history={history} /> : null}
-            </>
-          )}
+      {warningText ? (
+        <div className="flex items-start gap-2 rounded-ui border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+          <div className="min-w-0">{warningText}</div>
         </div>
-      </DialogContent>
-    </Dialog>
+      ) : null}
+
+      {errorText ? (
+        <div className="flex items-start gap-2 rounded-ui border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+          <div className="min-w-0">{errorText}</div>
+        </div>
+      ) : null}
+
+      {loading ? (
+        <div className="flex min-h-[14rem] items-center justify-center py-8">
+          <Loader2 className="size-8 animate-spin text-muted-foreground" aria-hidden />
+        </div>
+      ) : (
+        <>
+          {risk ? <AdvicePanel risk={risk} /> : null}
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+            <Tile
+              label={t("totalParcels")}
+              value={summary.total === null ? "—" : String(summary.total)}
+            />
+            <Tile
+              label={t("success")}
+              value={summary.success === null ? "—" : String(summary.success)}
+              tone="success"
+            />
+            <Tile
+              label={t("cancelled")}
+              value={summary.cancelled === null ? "—" : String(summary.cancelled)}
+              tone="danger"
+            />
+            <Tile
+              label={t("successRatio")}
+              value={
+                summary.successRatioPct === null
+                  ? "—"
+                  : `${summary.successRatioPct.toFixed(2)}%`
+              }
+            />
+          </div>
+
+          <div className="rounded-card border border-border bg-card">
+            <div className="overflow-x-auto">
+              <div className="min-w-[19rem]">
+                {/* The courier is its logo alone (owner, 2026-09-30: "remove the courier name,
+                    only show the logos"); its name stays for hover and screen readers. */}
+                <div className="grid grid-cols-12 gap-0 border-b border-border bg-muted/40 px-2 py-1 text-[11px] font-semibold text-muted-foreground">
+                  <div className="col-span-4">{t("colCourier")}</div>
+                  <div className="col-span-2">{t("colTotal")}</div>
+                  <div className="col-span-2">{t("colSuccess")}</div>
+                  <div className="col-span-2">{t("colCancelled")}</div>
+                  <div className="col-span-2 pl-2 text-left">{t("colRatio")}</div>
+                </div>
+
+                {couriers.length === 0 ? (
+                  <div className="px-4 py-6 text-sm text-muted-foreground">
+                    {t("noCouriers")}
+                  </div>
+                ) : (
+                  <div className="divide-y divide-border">
+                    {couriers.map((c) => {
+                      const pct = c.successRatioPct;
+                      const pctText = pct === null ? "—" : `${pct.toFixed(1)}%`;
+                      const key = normalizeCourierKey(c.name);
+                      return (
+                        <div
+                          key={key || c.name}
+                          className="grid grid-cols-12 items-center gap-0 px-2 py-1 text-[13px] leading-none"
+                        >
+                          <div className="col-span-4">
+                            <CourierLogo
+                              name={c.name}
+                              logoUrl={c.logoUrl}
+                              sizeClassName="h-9 w-24"
+                            />
+                          </div>
+                          <div className="col-span-2 text-foreground">
+                            {c.total === null ? "—" : c.total}
+                          </div>
+                          <div className="col-span-2 text-emerald-600">
+                            {c.success === null ? "—" : c.success}
+                          </div>
+                          <div className="col-span-2 text-red-600">
+                            {c.cancelled === null ? "—" : c.cancelled}
+                          </div>
+                          <div className="col-span-2 flex items-center justify-start gap-3 pl-2">
+                            <span
+                              className={cn(
+                                "min-w-[48px] text-left text-[13px] font-semibold",
+                                ratioColor(pct)
+                              )}
+                            >
+                              {pctText}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {reports.length > 0 ? <ReportsPanel reports={reports} /> : null}
+          {history ? <HistoryPanel history={history} /> : null}
+        </>
+      )}
+    </div>
   );
 }
 

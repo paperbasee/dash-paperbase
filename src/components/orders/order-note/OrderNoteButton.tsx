@@ -1,23 +1,16 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { TargetIcon, Trash2, X } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { TargetIcon, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Popover, Tooltip } from "radix-ui";
 
-import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  ORDER_NOTE_MAX_LENGTH,
-  type OrderNote,
-  isOrderNoteChanged,
-  orderNoteCharactersLeft,
-  saveOrderNote,
-} from "@/lib/orders/order-note";
+import type { OrderNote } from "@/lib/orders/order-note";
 import { cn } from "@/lib/utils";
-import { notify } from "@/notifications";
 import type { Order } from "@/types";
+
+import { OrderNoteForm, useOrderNoteDraft } from "./OrderNoteForm";
 
 /** Under this the note opens as a sheet from the bottom, where a keyboard cannot hide it. */
 const PHONE_QUERY = "(max-width: 767px)";
@@ -44,35 +37,23 @@ type OrderNoteButtonProps = {
  */
 export function OrderNoteButton({ order, onSaved, className }: OrderNoteButtonProps) {
   const t = useTranslations("orderNote");
-  const format = useFormatter();
+  const orderNumber = order.order_number;
   const note = order.merchant_note ?? "";
   const hasNote = note.length > 0;
-  const orderNumber = order.order_number;
 
   const [open, setOpen] = useState(false);
   const [surface, setSurface] = useState<"card" | "sheet">("card");
-  const [draft, setDraft] = useState(note);
-  const [nudged, setNudged] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [peeking, setPeeking] = useState(false);
   // Esc means leave without saving, so the guard on unsaved words stands aside for it.
   const leaving = useRef(false);
   // Focus comes back to the icon when the note closes, which is not someone pointing at it.
   const skipPeek = useRef(false);
 
-  const changed = isOrderNoteChanged(draft, order.merchant_note);
-  const left = orderNoteCharactersLeft(draft);
-  const whoAndWhen =
-    hasNote && order.merchant_note_updated_at
-      ? t("by", {
-          name: order.merchant_note_updated_by ?? "",
-          when: format.relativeTime(new Date(order.merchant_note_updated_at), new Date()),
-        })
-      : "";
+  const draft = useOrderNoteDraft(order, { onSaved, onPersisted: close });
+  const { changed, left, whoAndWhen } = draft;
 
   function show() {
-    setDraft(note);
-    setNudged(false);
+    draft.reset();
     setPeeking(false);
     setSurface(window.matchMedia(PHONE_QUERY).matches ? "sheet" : "card");
     setOpen(true);
@@ -81,13 +62,13 @@ export function OrderNoteButton({ order, onSaved, className }: OrderNoteButtonPr
   function close() {
     skipPeek.current = true;
     leaving.current = false;
-    setNudged(false);
+    draft.setNudged(false);
     setOpen(false);
   }
 
   function requestClose() {
     if (changed && !leaving.current) {
-      setNudged(true);
+      draft.setNudged(true);
       return;
     }
     close();
@@ -98,100 +79,7 @@ export function OrderNoteButton({ order, onSaved, className }: OrderNoteButtonPr
     else requestClose();
   }
 
-  async function persist(text: string): Promise<boolean> {
-    setSaving(true);
-    try {
-      onSaved(await saveOrderNote(order.public_id, text));
-      close();
-      return true;
-    } catch (error) {
-      notify.error(error, { title: t("notSaved"), fallbackMessage: t("tryAgain") });
-      return false;
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function handleSave() {
-    if (await persist(draft)) notify.success(draft.trim() ? t("saved") : t("removed"));
-  }
-
-  async function handleRemove() {
-    const previous = note;
-    if (!(await persist(""))) return;
-    notify.success(t("removed"), {
-      // Long enough to read it and change your mind.
-      durationMs: 8000,
-      action: {
-        label: t("undo"),
-        onClick: () => {
-          saveOrderNote(order.public_id, previous)
-            .then(onSaved)
-            .catch((error) => {
-              notify.error(error, { title: t("notSaved"), fallbackMessage: t("tryAgain") });
-            });
-        },
-      },
-    });
-  }
-
-  const form = (
-    <>
-      <Textarea
-        autoFocus
-        value={draft}
-        maxLength={ORDER_NOTE_MAX_LENGTH}
-        placeholder={t("placeholder")}
-        aria-label={t("label", { orderNumber })}
-        className="max-h-56 min-h-28 resize-none bg-input-surface text-base leading-relaxed md:text-sm"
-        onFocus={(event) => {
-          // Reopened to add to it: the caret goes after the words, not before them.
-          const end = event.target.value.length;
-          event.target.setSelectionRange(end, end);
-        }}
-        onChange={(event) => {
-          setDraft(event.target.value);
-          setNudged(false);
-        }}
-        onKeyDown={(event) => {
-          if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && changed && !saving) {
-            event.preventDefault();
-            void handleSave();
-          }
-        }}
-      />
-      <div className="mt-2.5 flex min-h-9 items-center gap-2">
-        <p
-          className={cn(
-            "min-w-0 flex-1 text-xs leading-snug text-muted-foreground",
-            nudged && changed && "font-medium text-amber-700 dark:text-amber-400"
-          )}
-        >
-          {nudged && changed ? t("unsaved") : whoAndWhen || t("teamOnly")}
-        </p>
-        {hasNote ? (
-          <button
-            type="button"
-            aria-label={t("remove")}
-            disabled={saving}
-            onClick={() => void handleRemove()}
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-ui text-muted-foreground transition-colors hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50 dark:hover:bg-rose-500/20 dark:hover:text-rose-200 md:size-8"
-          >
-            <Trash2 className="size-4" aria-hidden />
-          </button>
-        ) : null}
-        <Button
-          type="button"
-          size="sm"
-          disabled={!changed || saving}
-          onClick={() => void handleSave()}
-          className={cn("shrink-0", nudged && changed && "ring-2 ring-amber-500/50")}
-        >
-          {t("save")}
-        </Button>
-      </div>
-    </>
-  );
+  const form = <OrderNoteForm draft={draft} orderNumber={orderNumber} autoFocus />;
 
   const heading = (Title: "h2" | typeof SheetTitle) => (
     <div className="mb-2.5 flex items-center gap-2">

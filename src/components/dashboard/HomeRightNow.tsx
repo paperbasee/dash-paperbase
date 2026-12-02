@@ -4,7 +4,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
-import type { HomeNumbers, WaitingStep } from "@/lib/dashboard/home";
+import { orderStepHref, type HomeNumbers, type WaitingStep } from "@/lib/dashboard/home";
 import { toLocaleDigits } from "@/lib/locale-digits";
 import { numberTextClass } from "@/lib/number-font";
 import { cn } from "@/lib/utils";
@@ -44,17 +44,17 @@ export function HomeRightNow({ flow, now }: { flow: NonNullable<HomeNumbers["flo
   };
 
   const steps = [
-    { key: "pending", href: "/orders?status=pending", name: tPages("orderStatusPending"), step: flow.pending, swatch: SWATCH.pending },
+    { key: "pending", href: orderStepHref("pending"), name: tPages("orderStatusPending"), step: flow.pending, swatch: SWATCH.pending },
     {
       key: "payment",
-      href: "/orders?status=payment_pending",
+      href: orderStepHref("payment_pending"),
       name: tPages("orderStatusPaymentPending"),
       step: flow.payment_pending,
       swatch: SWATCH.payment,
     },
     {
       key: "send",
-      href: "/orders?status=confirmed&delivery_status=not_dispatched",
+      href: orderStepHref("to_send"),
       name: t("flowToSend"),
       step: flow.to_send,
       swatch: SWATCH.send,
@@ -118,7 +118,7 @@ export function HomeRightNow({ flow, now }: { flow: NonNullable<HomeNumbers["flo
       {moving > 0 ? (
         <div className={cn("flex flex-col py-1.5", steps.length > 0 && "mt-1 border-t border-dashed border-border")}>
           <Link
-            href={flow.in_transit.stuck ? "/orders?queue=stuck" : "/orders?delivery_status=in_transit"}
+            href={orderStepHref(flow.in_transit.stuck ? "stuck" : "in_transit")}
             className="flex items-center justify-between gap-3 px-5 py-1.5 text-sm transition-colors hover:bg-muted/40"
           >
             <span className="min-w-0 truncate text-foreground">
@@ -129,11 +129,11 @@ export function HomeRightNow({ flow, now }: { flow: NonNullable<HomeNumbers["flo
             </span>
             <span className={cn("font-semibold text-foreground", numberTextClass(locale))}>{digits(flow.in_transit.count)}</span>
           </Link>
-          <Link href="/orders?queue=delivered_today" className="flex items-center justify-between gap-3 px-5 py-1.5 text-sm transition-colors hover:bg-muted/40">
+          <Link href={orderStepHref("delivered_today")} className="flex items-center justify-between gap-3 px-5 py-1.5 text-sm transition-colors hover:bg-muted/40">
             <span className="text-foreground">{t("flowDeliveredToday")}</span>
             <span className={cn("font-semibold text-foreground", numberTextClass(locale))}>{digits(flow.delivered_today.count)}</span>
           </Link>
-          <Link href="/orders?queue=returned_recently" className="flex items-center justify-between gap-3 px-5 py-1.5 text-sm transition-colors hover:bg-muted/40">
+          <Link href={orderStepHref("returned_recently")} className="flex items-center justify-between gap-3 px-5 py-1.5 text-sm transition-colors hover:bg-muted/40">
             <span className="text-foreground">
               {t("flowReturned")} <span className="text-xs text-muted-foreground">{t("lastSevenDaysShort")}</span>
             </span>

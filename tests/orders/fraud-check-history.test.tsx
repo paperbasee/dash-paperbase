@@ -11,7 +11,7 @@ import {
   HistoryPanel,
   ReportsPanel,
   parseReports,
-} from "@/app/[locale]/(dashboard)/orders/_components/FraudCheckDialog";
+} from "@/app/[locale]/(dashboard)/orders/_components/FraudCheckReport";
 import type { PhoneHistory } from "@/app/[locale]/(dashboard)/orders/_components/types";
 import bn from "../../messages/bn.json";
 import en from "../../messages/en.json";

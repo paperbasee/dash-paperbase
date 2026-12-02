@@ -52,6 +52,20 @@ export function useFilters(filterKeys: string[]) {
     [applyParams]
   );
 
+  /** Several filters in one change of the address (a step card sets two at once). */
+  const setFilters = useCallback(
+    (values: Record<string, string | null | undefined>) => {
+      applyParams((params) => {
+        for (const [key, value] of Object.entries(values)) {
+          if (value && value.trim()) params.set(key, value.trim());
+          else params.delete(key);
+        }
+        params.delete("page");
+      });
+    },
+    [applyParams]
+  );
+
   const setPage = useCallback(
     (nextPage: number) => {
       applyParams((params) => {
@@ -82,5 +96,5 @@ export function useFilters(filterKeys: string[]) {
     });
   }, [applyParams, filterKeys]);
 
-  return { page, pageSize, filters, setFilter, setPage, setPageSize, clearFilters };
+  return { page, pageSize, filters, setFilter, setFilters, setPage, setPageSize, clearFilters };
 }
