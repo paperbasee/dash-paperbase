@@ -48,7 +48,8 @@ export function hrefFor(kind: ServerKind, item: SearchItem): string {
     case "products":
       return `/products/${id}`;
     case "orders":
-      return `/orders/${id}`;
+      // Orders open on the Orders page itself (2026-12-02: the order's own page is gone).
+      return `/orders?order=${id}`;
     case "customers":
       return `/customers/${id}`;
     case "tickets":

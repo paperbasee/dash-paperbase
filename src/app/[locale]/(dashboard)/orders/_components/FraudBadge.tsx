@@ -1,6 +1,6 @@
 "use client";
 
-import { TriangleAlert } from "lucide-react";
+import { ShieldCheck, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import {
@@ -55,6 +55,45 @@ const NAME_KEY: Record<FraudRiskLevel, string> = {
 
 export function isFraudRiskLevel(value: unknown): value is FraudRiskLevel {
   return value === "safe" || value === "caution" || value === "new" || value === "risky";
+}
+
+const MARK_TONE: Record<FraudRiskLevel, string> = {
+  safe: "bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300",
+  caution: "bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
+  new: "bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
+  risky: "bg-red-50 text-red-800 dark:bg-red-500/15 dark:text-red-300",
+};
+
+/**
+ * The fraud colour as a small chip on an order list card (owner, 2026-12-02: the Orders split view):
+ * the same words and colours as the badge, with the share delivered when there are parcels to say it.
+ */
+export function FraudMark({
+  level,
+  successRatio,
+  totalParcels,
+  className,
+}: {
+  level: FraudRiskLevel;
+  successRatio: number | null | undefined;
+  totalParcels: number | null | undefined;
+  className?: string;
+}) {
+  const t = useTranslations("fraudCheck");
+  const known = level !== "new" && successRatio != null && !!totalParcels;
+  return (
+    <span
+      className={cn(
+        "inline-flex h-5 items-center gap-1 rounded-ui px-1.5 text-[11px] font-medium whitespace-nowrap tabular-nums",
+        MARK_TONE[level],
+        className,
+      )}
+    >
+      <ShieldCheck className="size-3 shrink-0" aria-hidden />
+      {t(NAME_KEY[level])}
+      {known ? ` ${Math.round(successRatio as number)}%` : null}
+    </span>
+  );
 }
 
 const SIZE = 40;

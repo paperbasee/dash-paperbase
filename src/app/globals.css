@@ -471,7 +471,9 @@ input.font-numbers-date-value::placeholder {
 
 /*
  * A slimmer bar than the default, for a narrow column that scrolls (the sidebar, main menu and
- * Settings; owner, 2026-10-02). Chrome and Safari draw 4px from the webkit rules, which they only honour while
+ * Settings; owner, 2026-10-02; the Orders list and its open order, 2026-12-02: thin, with no
+ * arrows). Chrome and Safari
+ * draw 4px from the webkit rules, with no arrow buttons, which they only honour while
  * `scrollbar-width` and `scrollbar-color` are left `auto`; Firefox has no such rules and keeps
  * its own thinnest, `thin`.
  */
@@ -486,6 +488,31 @@ input.font-numbers-date-value::placeholder {
   .scrollbar-slim::-webkit-scrollbar {
     width: 4px;
     height: 4px;
+  }
+}
+
+/*
+ * A bar that shows only while its box scrolls, and for a moment after (the Orders list and its open
+ * order; owner, 2026-12-02: "visible when scrolled"). `useScrollbarWhileScrolling` sets
+ * `data-scrolling` on the box. Pair it with `.scrollbar-slim`; the same `auto` rule as above keeps
+ * Chrome and Safari on the webkit rules.
+ */
+.scrollbar-autohide {
+  scrollbar-color: transparent transparent;
+}
+.scrollbar-autohide[data-scrolling] {
+  scrollbar-color: hsl(var(--scrollbar-thumb)) transparent;
+}
+@supports selector(::-webkit-scrollbar) {
+  .scrollbar-autohide,
+  .scrollbar-autohide[data-scrolling] {
+    scrollbar-color: auto;
+  }
+  .scrollbar-autohide::-webkit-scrollbar-thumb {
+    background-color: transparent;
+  }
+  .scrollbar-autohide[data-scrolling]::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--scrollbar-thumb));
   }
 }
 

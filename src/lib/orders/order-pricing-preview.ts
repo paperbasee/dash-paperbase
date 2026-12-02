@@ -1,5 +1,5 @@
 /**
- * When the order editors (New order page and the order detail editor) ask
+ * When the order editors (New order page and the open order on the Orders page) ask
  * `admin/orders/pricing-preview/` for totals, and what their totals area shows.
  *
  * The API cannot price an order without a delivery zone (it answers 400), so no

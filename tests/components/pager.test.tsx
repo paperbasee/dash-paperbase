@@ -48,6 +48,23 @@ describe("the pager", () => {
     expect(pager({ page: 3 })).toMatch(/>51</);
   });
 
+  it("compact, in a side column: no total (the page says it), the size picker left, the buttons right", () => {
+    const html = pager({ compact: true });
+    expect(html).not.toContain(en.pager.totalLabel);
+    expect(html).toContain(en.pager.perPage);
+    // The picker is not pushed right; the buttons are.
+    expect(html).toMatch(/<label class="flex items-center gap-2[^"]*"/);
+    expect(html).toContain("ml-auto w-auto shrink-0 justify-end");
+    // One line in a narrow column: it does not wrap, and its buttons are a size smaller.
+    expect(html).toContain("flex-nowrap");
+    expect(html).toContain("size-7");
+    expect(pager()).not.toContain("flex-nowrap");
+    // The size box shows its number alone, without the picker's arrow.
+    expect(html).toContain("svg]:hidden");
+    expect(pager()).not.toContain("svg]:hidden");
+    expect(pager()).toMatch(/<label class="flex items-center gap-2[^"]*ml-auto/);
+  });
+
   it("marks the page being read, and no other", () => {
     const html = pager({ page: 2 });
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);

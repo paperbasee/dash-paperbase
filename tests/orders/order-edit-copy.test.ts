@@ -13,10 +13,11 @@ import en from "../../messages/en.json";
 import bn from "../../messages/bn.json";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const PAGE = fs.readFileSync(
-  path.join(ROOT, "src/app/[locale]/(dashboard)/orders/[public_id]/page.tsx"),
-  "utf8",
-);
+// The editor is the open order on the Orders page since 2026-12-02 (the order's own page is gone).
+const VIEW = "src/app/[locale]/(dashboard)/orders/_components/order-view";
+const PAGE = ["useOrderEdit.ts", "OrderView.tsx", "OrderViewMain.tsx", "OrderViewSide.tsx"]
+  .map((file) => fs.readFileSync(path.join(ROOT, VIEW, file), "utf8"))
+  .join("\n");
 
 const enPages = (en as Record<string, any>).pages as Record<string, string>;
 const bnPages = (bn as Record<string, any>).pages as Record<string, string>;
@@ -40,13 +41,13 @@ describe("order editor copy", () => {
     }
   });
 
-  it("uses the Save keys on the order page", () => {
+  it("uses the Save keys in the order editor", () => {
     for (const key of SAVE_KEYS) {
       expect(PAGE, key).toContain(`"${key}"`);
     }
   });
 
-  it("every pages key the order page asks for exists in both languages", () => {
+  it("every pages key the order editor asks for exists in both languages", () => {
     const used = [...new Set([...PAGE.matchAll(/\btPages\(\s*"(\w+)"/g)].map((m) => m[1]))];
     expect(used.length).toBeGreaterThan(20);
     expect(used.filter((k) => !(k in enPages))).toEqual([]);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PAGE_SIZE, PAGE_SIZES, pageButtons, parsePageSize } from "@/lib/paging";
+import { DEFAULT_PAGE_SIZE, PAGE_SIZES, compactPageButtons, pageButtons, parsePageSize } from "@/lib/paging";
 
 describe("parsePageSize — only the sizes the API serves", () => {
   it("takes the three sizes as they are", () => {
@@ -63,6 +63,35 @@ describe("pageButtons — what the pager draws", () => {
         expect(numbers).toContain(page);
         expect(numbers).toContain(1);
         expect(numbers).toContain(pages);
+      }
+    }
+  });
+});
+
+describe("compactPageButtons — the pager in a side column (the Orders list)", () => {
+  it("every page while there are five or fewer", () => {
+    expect(compactPageButtons(1, 1)).toEqual([1]);
+    expect(compactPageButtons(2, 4)).toEqual([1, 2, 3, 4]);
+    expect(compactPageButtons(5, 5)).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it("otherwise five places, so the row keeps its width and fits beside the size picker", () => {
+    expect(compactPageButtons(1, 10)).toEqual([1, 2, 3, "gap", 10]);
+    expect(compactPageButtons(3, 10)).toEqual([1, 2, 3, "gap", 10]);
+    expect(compactPageButtons(5, 10)).toEqual([1, "gap", 5, "gap", 10]);
+    expect(compactPageButtons(8, 10)).toEqual([1, "gap", 8, 9, 10]);
+    expect(compactPageButtons(10, 10)).toEqual([1, "gap", 8, 9, 10]);
+    for (let page = 1; page <= 40; page++) expect(compactPageButtons(page, 40)).toHaveLength(5);
+  });
+
+  it("a gap always stands for at least two pages", () => {
+    for (const pages of [6, 7, 12]) {
+      for (let page = 1; page <= pages; page++) {
+        const shown = compactPageButtons(page, pages);
+        shown.forEach((one, index) => {
+          if (one !== "gap") return;
+          expect((shown[index + 1] as number) - (shown[index - 1] as number)).toBeGreaterThan(2);
+        });
       }
     }
   });

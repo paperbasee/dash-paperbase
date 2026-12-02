@@ -23,7 +23,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Select } from "@/components/ui/select";
 import { toLocaleDigits } from "@/lib/locale-digits";
 import { numberTextClass } from "@/lib/number-font";
-import { PAGE_SIZES, pageButtons, type PageSize } from "@/lib/paging";
+import { PAGE_SIZES, compactPageButtons, pageButtons, type PageSize } from "@/lib/paging";
 import { cn } from "@/lib/utils";
 
 type PagerProps = {
@@ -37,6 +37,12 @@ type PagerProps = {
   onPage: (page: number) => void;
   onPageSize: (size: PageSize) => void;
   onPrefetch?: (page: number) => void;
+  /**
+   * The narrow form for a side column (the Orders list, owner 2026-12-02): no "Total N", since the
+   * page already says how many rows match, the size picker at the left and the page buttons at the
+   * right end.
+   */
+  compact?: boolean;
   className?: string;
 };
 
@@ -58,6 +64,7 @@ export function Pager({
   onPage,
   onPageSize,
   onPrefetch,
+  compact = false,
   className,
 }: PagerProps) {
   const locale = useLocale();
@@ -66,6 +73,9 @@ export function Pager({
   const digits = (value: number) => toLocaleDigits(String(value), locale);
 
   if (pages <= 1 && count <= PAGE_SIZES[0]) return null;
+
+  // Compact keeps one line in a narrow column: smaller buttons, and five places at most.
+  const spot = compact ? cn(SPOT, "size-7") : SPOT;
 
   const step = (target: number, label: string, icon: React.ReactNode, enabled: boolean) => (
     <button
@@ -76,7 +86,7 @@ export function Pager({
       onClick={() => onPage(target)}
       onMouseEnter={enabled ? () => onPrefetch?.(target) : undefined}
       onFocus={enabled ? () => onPrefetch?.(target) : undefined}
-      className={STEP_CLASS}
+      className={cn(STEP_CLASS, compact && "size-7")}
     >
       {icon}
     </button>
@@ -87,23 +97,36 @@ export function Pager({
       aria-label={t("label")}
       className={cn(
         "flex flex-wrap items-center gap-x-4 gap-y-3",
+        compact && "@container flex-nowrap gap-x-3",
         className
       )}
     >
-      <p className="text-sm text-muted-foreground">
-        {t("totalLabel")}{" "}
-        <span className={cn("font-semibold text-foreground", numClass)}>{digits(count)}</span>
-      </p>
+      {compact ? null : (
+        <p className="text-sm text-muted-foreground">
+          {t("totalLabel")}{" "}
+          <span className={cn("font-semibold text-foreground", numClass)}>{digits(count)}</span>
+        </p>
+      )}
 
       {/* `ml-auto` sends the picker and the buttons to the right end. On a phone the picker
           finishes the first line with the total and the full-width button row wraps under it,
-          centred; from sm up the three sit on one line. */}
-      <label className="ml-auto flex items-center gap-2 text-sm text-muted-foreground">
-        {t("perPage")}
+          centred; from sm up the three sit on one line. Compact: the picker stays at the left. */}
+      <label
+        className={cn("flex items-center gap-2 text-sm text-muted-foreground", compact ? "min-w-0" : "ml-auto")}
+        title={compact ? t("perPage") : undefined}
+      >
+        {/* Compact: the words show while the column has room for them beside the buttons. */}
+        {compact ? <span className="hidden truncate @[24rem]:inline">{t("perPage")}</span> : t("perPage")}
         <Select
           value={String(pageSize)}
           onChange={(event) => onPageSize(Number(event.target.value) as PageSize)}
-          className={cn("h-8 w-[72px] py-0 pl-2.5 text-sm", numClass)}
+          className={cn(
+            "h-8 w-[72px] py-0 pl-2.5 text-sm",
+            // Compact: the number alone in its box, with no arrow (owner, 2026-12-02).
+            compact &&
+              "w-12 shrink-0 pl-0 [&>svg]:hidden [&_[data-slot=select]]:px-0 [&_[data-slot=select]]:text-center [&_[data-slot=select]]:[text-align-last:center]",
+            numClass
+          )}
           aria-label={t("perPageAria")}
         >
           {PAGE_SIZES.map((size) => (
@@ -114,12 +137,18 @@ export function Pager({
         </Select>
       </label>
 
-      <div className="flex w-full items-center justify-center gap-0.5 sm:w-auto">
+      <div
+        className={cn(
+          "flex w-full items-center justify-center gap-0.5 sm:w-auto",
+          // Compact: the picker starts the row at the left, and the buttons go to the right end.
+          compact && "ml-auto w-auto shrink-0 justify-end"
+        )}
+      >
         {step(page - 1, t("previous"), <CaretLeft className="size-4" aria-hidden />, page > 1)}
 
-        {pageButtons(page, pages).map((one, index) =>
+        {(compact ? compactPageButtons : pageButtons)(page, pages).map((one, index) =>
           one === "gap" ? (
-            <span key={`gap-${index}`} aria-hidden className={cn(SPOT, "text-muted-foreground")}>
+            <span key={`gap-${index}`} aria-hidden className={cn(spot, "text-muted-foreground")}>
               …
             </span>
           ) : (
@@ -132,7 +161,7 @@ export function Pager({
               onMouseEnter={() => onPrefetch?.(one)}
               onFocus={() => onPrefetch?.(one)}
               className={cn(
-                SPOT,
+                spot,
                 "transition-colors duration-[180ms] ease-in-out",
                 one === page
                   ? "bg-foreground font-semibold text-background"

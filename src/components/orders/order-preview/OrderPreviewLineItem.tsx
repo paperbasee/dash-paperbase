@@ -11,9 +11,10 @@ import { cn } from "@/lib/utils";
 type OrderPreviewLineItemProps = {
   item: OrderItem;
   currencySymbol: string;
+  className?: string;
 };
 
-export function OrderPreviewLineItem({ item, currencySymbol }: OrderPreviewLineItemProps) {
+export function OrderPreviewLineItem({ item, currencySymbol, className }: OrderPreviewLineItemProps) {
   const locale = useLocale();
   const numClass = numberTextClass(locale);
   const tPages = useTranslations("pages");
@@ -36,7 +37,7 @@ export function OrderPreviewLineItem({ item, currencySymbol }: OrderPreviewLineI
   }
 
   return (
-    <li className="flex w-full min-w-0 gap-2.5 rounded-card border border-border/70 bg-card p-2.5 md:p-3">
+    <li className={cn("flex w-full min-w-0 gap-2.5 rounded-card border border-border/70 bg-card p-2.5 md:p-3", className)}>
       <div className="relative size-12 shrink-0 overflow-hidden rounded-card bg-muted md:size-14">
         {imageUrl ? (
           <img src={imageUrl} alt="" className="size-full object-cover" />

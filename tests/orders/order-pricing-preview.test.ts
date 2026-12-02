@@ -22,7 +22,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 const NEW_ORDER_HOOK = read("src/app/[locale]/(dashboard)/orders/new/useNewOrder.ts");
 const NEW_ORDER_PAGE = read("src/app/[locale]/(dashboard)/orders/new/page.tsx");
-const EDIT_PAGE = read("src/app/[locale]/(dashboard)/orders/[public_id]/page.tsx");
+// The order editor: the open order on the Orders page since 2026-12-02 (the order's own page is gone).
+const EDIT_HOOK = read("src/app/[locale]/(dashboard)/orders/_components/order-view/useOrderEdit.ts");
+const EDIT_VIEW = read("src/app/[locale]/(dashboard)/orders/_components/order-view/OrderViewMain.tsx");
 
 const BLANK_ZONES = ["", "   ", null, undefined];
 
@@ -89,7 +91,7 @@ describe("totals preview wiring", () => {
   });
 
   it("gates both preview requests on the helper", () => {
-    for (const [name, src] of [["useNewOrder", NEW_ORDER_HOOK], ["order editor", EDIT_PAGE]] as const) {
+    for (const [name, src] of [["useNewOrder", NEW_ORDER_HOOK], ["order editor", EDIT_HOOK]] as const) {
       expect(src, name).toContain("admin/orders/pricing-preview/");
       expect(src, name).toContain("shouldRequestPricingPreview(");
       expect(src, name).toContain("pricingPreviewDisplay(");
@@ -99,7 +101,7 @@ describe("totals preview wiring", () => {
   it("shows the zone hint on both pages", () => {
     expect(NEW_ORDER_PAGE).toContain('pricingDisplay === "chooseZone"');
     expect(NEW_ORDER_PAGE).toContain('tPages("orderNewSelectZoneForPreview")');
-    expect(EDIT_PAGE).toContain('pricingDisplay === "chooseZone"');
-    expect(EDIT_PAGE).toContain('tPages("orderNewSelectZoneForPreview")');
+    expect(EDIT_VIEW).toContain('edit.pricing.display === "chooseZone"');
+    expect(EDIT_VIEW).toContain('tPages("orderNewSelectZoneForPreview")');
   });
 });

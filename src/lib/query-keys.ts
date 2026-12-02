@@ -70,8 +70,10 @@ export function ordersListQueryKey(params: OrdersListParams) {
   return [...ordersListQueryKeyRoot, params] as const;
 }
 
+export const orderDetailQueryKeyRoot = ["orders", "detail"] as const;
+
 export function orderDetailQueryKey(publicId: string) {
-  return ["orders", "detail", publicId] as const;
+  return [...orderDetailQueryKeyRoot, publicId] as const;
 }
 
 export const productsListQueryKeyRoot = ["products", "list"] as const;

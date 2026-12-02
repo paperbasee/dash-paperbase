@@ -1,6 +1,6 @@
 import type { OrderItem } from "@/types";
 
-/** Order line shape while editing on the order detail page (includes optimistic new rows). */
+/** Order line shape while the open order is edited on the Orders page (includes optimistic new rows). */
 export type EditableOrderItem = {
   key: string;
   public_id: string | null;

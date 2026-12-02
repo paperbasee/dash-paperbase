@@ -16,7 +16,8 @@ describe("where a result opens", () => {
   test("things with a page open it; the rest open their list on the one found", () => {
     const item = { public_id: "x_1", title: "X" };
     expect(hrefFor("products", item)).toBe("/products/x_1");
-    expect(hrefFor("orders", item)).toBe("/orders/x_1");
+    // An order opens on the Orders page itself (2026-12-02: the order's own page is gone).
+    expect(hrefFor("orders", item)).toBe("/orders?order=x_1");
     expect(hrefFor("customers", item)).toBe("/customers/x_1");
     expect(hrefFor("tickets", item)).toBe("/support-tickets/x_1");
     expect(hrefFor("posts", item)).toBe("/blog/x_1");

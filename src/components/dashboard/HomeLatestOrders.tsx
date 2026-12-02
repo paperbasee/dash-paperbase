@@ -233,7 +233,7 @@ function LatestOrderRow({ order }: { order: Order }) {
 
   return (
     <Link
-      href={`/orders/${order.public_id}`}
+      href={`/orders?order=${encodeURIComponent(order.public_id)}`}
       className="flex items-center gap-3 border-t border-border-subtle px-4 py-3 transition-colors first:border-t-0 hover:bg-muted/40 sm:px-5 md:grid md:h-[56px] md:grid-cols-[72px_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_72px_88px] md:gap-4 md:py-0 md:first:border-t-0"
     >
       <span className={cn("hidden text-sm font-medium text-foreground md:block", numberTextClass(locale))}>

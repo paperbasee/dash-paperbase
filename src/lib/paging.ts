@@ -47,6 +47,19 @@ export function pageButtons(page: number, pages: number): (number | "gap")[] {
   return out;
 }
 
+/**
+ * The page buttons of the compact pager in a side column (the Orders list, owner 2026-12-02: one
+ * line beside the size picker): every page while there are five or fewer, otherwise always five
+ * places -- the first, the last, and the page being read (with its run near either end) -- so the
+ * row keeps one width. As in `pageButtons`, a gap always stands for at least two pages.
+ */
+export function compactPageButtons(page: number, pages: number): (number | "gap")[] {
+  if (pages <= 5) return Array.from({ length: Math.max(pages, 1) }, (_, index) => index + 1);
+  if (page <= 3) return [1, 2, 3, "gap", pages];
+  if (page >= pages - 2) return [1, "gap", pages - 2, pages - 1, pages];
+  return [1, "gap", page, "gap", pages];
+}
+
 export type ListPageParams = { page: number; pageSize: number };
 
 /**
