@@ -88,9 +88,9 @@ export const WHATS_NEW_MAX_ENTRIES = 30;
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
-    id: "2026-12-06-orders-side-by-side",
-    date: "2026-12-06",
-    version: "4.209.1",
+    id: "2026-12-05-orders-side-by-side",
+    date: "2026-12-05",
+    version: "4.209.2",
     tag: "new",
     title: {
       en: "Your orders and the open order, side by side",
