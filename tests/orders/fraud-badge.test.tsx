@@ -7,9 +7,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, test } from "vitest";
 
 import { FraudBadge, isFraudRiskLevel } from "@/app/[locale]/(dashboard)/orders/_components/FraudBadge";
-import { OrderPanelFraudTab } from "@/app/[locale]/(dashboard)/orders/_components/order-panel/OrderPanelFraudTab";
-import type { Order } from "@/types";
-import { AdvicePanel } from "@/app/[locale]/(dashboard)/orders/_components/FraudCheckReport";
+import { FraudCheckButton } from "@/app/[locale]/(dashboard)/orders/_components/FraudCheckButton";
+import { AdvicePanel } from "@/app/[locale]/(dashboard)/orders/_components/FraudCheckDialog";
 import bn from "../../messages/bn.json";
 import en from "../../messages/en.json";
 
@@ -66,18 +65,10 @@ describe("the badge", () => {
     );
   });
 
-  test("and in the order panel's Fraud Check tab of an order not checked yet", () => {
-    const order = { public_id: "ord_1", phone: "01712345678", fraud_risk: "", fraud_report: false } as Order;
-    const fraud = { stateFor: () => ({ kind: "idle" as const }), check: async () => {} };
-    const tab = (keyTrouble: "failing" | null) =>
-      render(
-        <OrderPanelFraudTab order={order} fraud={fraud} canFraudCheck canRunFraudCheck keyTrouble={keyTrouble} />,
-      );
-    const html = tab("failing");
+  test("and on the button of an order not checked yet", () => {
+    const html = render(<FraudCheckButton loading={false} onClick={() => {}} keyTrouble="failing" />);
     expect(html).toContain(en.fraudCheck.ownKeyFailing);
-    expect(html).toContain(en.orderPanel.notChecked);
-    expect(html).toContain(`>${en.fraudCheck.button}<`);
-    expect(tab(null)).not.toContain(en.fraudCheck.ownKeyFailing);
+    expect(render(<FraudCheckButton loading={false} onClick={() => {}} />)).not.toContain(en.fraudCheck.ownKeyFailing);
   });
 
   test("only the four colours count as checked", () => {

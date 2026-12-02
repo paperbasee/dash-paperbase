@@ -89,20 +89,6 @@ export type OrderPaymentStatus =
   | "verified"
   | "failed";
 
-/**
- * An order's customer record. The purchase numbers -- confirmed, and the parcel did not come back,
- * the Customers page's own rule -- come with one order only (api 1.226.0), never with list rows.
- */
-export interface OrderCustomer {
-  public_id: string;
-  name: string;
-  phone: string;
-  total_orders?: number;
-  /** Money, as the API writes it ("3790.00"). */
-  total_spent?: string;
-  is_repeat_customer?: boolean;
-}
-
 export interface Order {
   public_id: string;
   order_number: string;
@@ -134,17 +120,6 @@ export interface Order {
   courier_dispatch_error?: string;
   dispatched_by_autopilot?: boolean;
   customer_confirmation_sent_at?: string | null;
-  /**
-   * When the order first reached each step (one order only, api 1.226.0): the order panel's
-   * timeline. Absent from list rows and from an older API, so a screen leaves them out then.
-   */
-  confirmed_at?: string | null;
-  cancelled_at?: string | null;
-  dispatched_at?: string | null;
-  delivered_at?: string | null;
-  returned_at?: string | null;
-  /** The customer record behind the order; null when there is none. */
-  customer?: OrderCustomer | null;
   delivery_status:
     | "not_dispatched"
     | "in_transit"

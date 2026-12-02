@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, test, vi } from "vitest";
 
-import { CheckedBar } from "@/app/[locale]/(dashboard)/orders/_components/FraudCheckReport";
+import { CheckedBar } from "@/app/[locale]/(dashboard)/orders/_components/FraudCheckDialog";
 import { errorStatus, loadFraudCheck } from "@/app/[locale]/(dashboard)/orders/_components/fraudCheckApi";
 import bn from "../../messages/bn.json";
 import en from "../../messages/en.json";
