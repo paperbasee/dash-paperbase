@@ -1591,7 +1591,6 @@
     "orderInvoiceGenerating": "ইনভয়েস তৈরি হচ্ছে…",
     "orderInvoiceAlmostReady": "প্রায় তৈরি…",
     "orderInvoiceOpening": "খুলছে…",
-    "orderInvoiceDismiss": "বন্ধ করুন",
     "orderInvoiceTimedOut": "ইনভয়েস তৈরি হতে বেশি সময় লাগছে। আবার চেষ্টা করুন।",
     "orderInvoiceRequestFailed": "ইনভয়েস চাওয়া যায়নি। আবার চেষ্টা করুন।",
     "orderProductSearchAdd": "পণ্য যোগ করুন",

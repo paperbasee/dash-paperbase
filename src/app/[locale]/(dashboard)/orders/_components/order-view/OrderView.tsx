@@ -145,9 +145,10 @@ export function OrderView({
         </div>
 
         {/* Under the title: the Action and Flag pickers and the next step on the left, the invoice and
-            Edit order on the right (owner, 2026-12-02). */}
+            Edit order on the right (owner, 2026-12-02). Where the row is too narrow for their words (the
+            menu open, a smaller screen), those two show their icons only, so they stay on the line. */}
         {edit.editing ? null : (
-          <div className="flex flex-wrap items-end gap-2">
+          <div className="@container flex flex-wrap items-end gap-2">
             <label className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-none">
               <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 {tPages("ordersListColAction")}
@@ -233,11 +234,17 @@ export function OrderView({
               </Button>
             ) : null}
             <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
-              <OrderInvoiceButton orderPublicId={order.public_id} />
+              <OrderInvoiceButton orderPublicId={order.public_id} labelClassName="hidden @[52rem]:inline" />
               {canEdit && whole ? (
-                <Button type="button" variant="outline" onClick={edit.start}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  aria-label={tPages("orderDetailEditOrder")}
+                  title={tPages("orderDetailEditOrder")}
+                  onClick={edit.start}
+                >
                   <PencilLine className="size-4" aria-hidden />
-                  {tPages("orderDetailEditOrder")}
+                  <span className="hidden @[52rem]:inline">{tPages("orderDetailEditOrder")}</span>
                 </Button>
               ) : null}
             </div>

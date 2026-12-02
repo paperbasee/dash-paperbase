@@ -1591,7 +1591,6 @@
     "orderInvoiceGenerating": "Generating invoice…",
     "orderInvoiceAlmostReady": "Almost ready…",
     "orderInvoiceOpening": "Opening…",
-    "orderInvoiceDismiss": "Dismiss",
     "orderInvoiceTimedOut": "Invoice generation timed out. Please try again.",
     "orderInvoiceRequestFailed": "Failed to request invoice. Please try again.",
     "orderProductSearchAdd": "Add product",
