@@ -90,7 +90,7 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
     id: "2026-12-06-orders-side-by-side",
     date: "2026-12-06",
-    version: "4.209.0",
+    version: "4.209.1",
     tag: "new",
     title: {
       en: "Your orders and the open order, side by side",
