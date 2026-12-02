@@ -88,6 +88,21 @@ export const WHATS_NEW_MAX_ENTRIES = 30;
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    id: "2026-12-06-orders-side-by-side",
+    date: "2026-12-06",
+    version: "4.209.0",
+    tag: "new",
+    title: {
+      en: "Your orders and the open order, side by side",
+      bn: "অর্ডারের তালিকা আর খোলা অর্ডার, পাশাপাশি",
+    },
+    body: {
+      en: "The Orders page is now a list of order cards on the left. Click one to see the whole order on the right: products, bill, progress, customer, fraud check and courier. Confirm it, send it to the courier or verify a payment with one button, edit it right there, and write your team's note in place.",
+      bn: "অর্ডার পাতা এখন বাঁ দিকে অর্ডারের কার্ডের তালিকা। একটিতে ক্লিক করলে ডান দিকে পুরো অর্ডার দেখবেন: পণ্য, বিল, অগ্রগতি, গ্রাহক, ফ্রড চেক আর কুরিয়ার। এক বোতামে অর্ডার নিশ্চিত করুন, কুরিয়ারে পাঠান বা পেমেন্ট যাচাই করুন, সেখানেই অর্ডার সম্পাদনা করুন, আর আপনার টিমের নোট সেখানেই লিখুন।",
+    },
+    href: "/orders",
+  },
+  {
     id: "2026-12-05-custom-plans-on-billing",
     date: "2026-12-05",
     version: "4.208.0",
@@ -506,19 +521,5 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
       bn: "প্ল্যানের শেষ সপ্তাহে সেটিংস > বিলিং বা প্ল্যান পাতা থেকে পরের মাস বা বছরের পেমেন্ট করতে পারবেন। নতুন মেয়াদ শুরু হবে চলতি মেয়াদ শেষ হওয়ার পরদিন, তাই কোনো দিন নষ্ট হবে না। প্ল্যান বদলালেও একই নিয়ম, আর সময়মতো পাঠানো পেমেন্ট যাচাইয়ের সময় আপনার দোকান খোলা থাকে।",
     },
     href: "/settings?tab=billing",
-  },
-  {
-    id: "2026-10-09-back-in-after-an-outage",
-    date: "2026-10-09",
-    version: "4.187.2",
-    tag: "fixed",
-    title: {
-      en: "Back in by itself after an outage",
-      bn: "বিভ্রাটের পর নিজে থেকেই ফেরা",
-    },
-    body: {
-      en: "If Paperbase stops answering while you sign in or work, the dashboard waits on the \"Unable to connect\" page and opens by itself once Paperbase is back. You no longer need to sign in again.",
-      bn: "সাইন ইন বা কাজের সময় Paperbase সাড়া না দিলে ড্যাশবোর্ড \"সংযোগ করা যাচ্ছে না\" পাতায় অপেক্ষা করে, আর Paperbase ফিরলেই নিজে থেকে খুলে যায়। আর আবার সাইন ইন করতে হবে না।",
-    },
   },
 ];
