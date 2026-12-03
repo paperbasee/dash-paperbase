@@ -57,13 +57,13 @@ export function OrderViewSide({
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-4 @max-3xl:contents">
-      <ProgressCard order={order} className={PHONE_ORDER.progress} />
       {edit.editing ? (
         <CustomerForm edit={edit} className={PHONE_ORDER.customer} />
       ) : (
         <CustomerCard order={order} whole={whole} className={PHONE_ORDER.customer} />
       )}
       <FraudCard order={order} fraud={fraud} className={PHONE_ORDER.fraud} />
+      <ProgressCard order={order} className={PHONE_ORDER.progress} />
       <CourierCard order={order} className={PHONE_ORDER.courier} />
     </div>
   );

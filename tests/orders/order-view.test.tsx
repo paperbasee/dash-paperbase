@@ -251,6 +251,14 @@ describe("on a phone, one column in the owner's order (2026-12-03)", () => {
     titles.forEach((title, place) => expect(cardOf(html, title), title).toContain(`@max-3xl:order-${place + 1}`));
   });
 
+  test("wide, the right column reads Customer, Fraud check, Order progress, then Courier (owner, 2026-12-03)", () => {
+    const html = view({ whole: order() });
+    const at = (title: string) => html.indexOf(`>${title}<`);
+    const right = [en.pages.orderDetailCustomerTitle, en.fraudCheck.title, en.orderView.progress, en.pages.orderDetailCourier];
+    right.forEach((title) => expect(at(title), title).toBeGreaterThan(-1));
+    expect(right.map(at)).toEqual([...right.map(at)].sort((a, b) => a - b));
+  });
+
   test("the two columns open into that one list only there; the wide layout is as it was", () => {
     const html = view({ whole: order() });
     expect(html.match(/flex min-w-0 flex-col gap-4 @max-3xl:contents/g)).toHaveLength(2);
