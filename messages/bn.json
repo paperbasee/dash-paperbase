@@ -1585,7 +1585,6 @@
     "shippingAddOption": "অপশন যোগ করুন",
     "shippingOptionName": "অপশনের নাম",
     "shippingOptionNamePlaceholder": "যেমন স্ট্যান্ডার্ড",
-    "shippingOptionRenameHint": "নাম বদলালে সব এলাকায় বদলাবে।",
     "shippingOptionPrice": "দাম",
     "shippingOptionFreeFrom": "যত টাকার অর্ডারে ফ্রি (ঐচ্ছিক)",
     "shippingOptionFreeFromText": "{amount} থেকে ফ্রি",

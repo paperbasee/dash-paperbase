@@ -408,7 +408,6 @@ function OptionEditor({
           onChange={(e) => set({ name: e.target.value })}
           placeholder={tPages("shippingOptionNamePlaceholder")}
         />
-        {option ? <span className="mt-1 block text-xs text-muted-foreground">{tPages("shippingOptionRenameHint")}</span> : null}
       </label>
 
       {form.mode === "price" ? (

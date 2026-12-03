@@ -1585,7 +1585,6 @@
     "shippingAddOption": "Add option",
     "shippingOptionName": "Option name",
     "shippingOptionNamePlaceholder": "e.g. Standard",
-    "shippingOptionRenameHint": "Renaming changes it in every area.",
     "shippingOptionPrice": "Price",
     "shippingOptionFreeFrom": "Free from order total (optional)",
     "shippingOptionFreeFromText": "free from {amount}",
