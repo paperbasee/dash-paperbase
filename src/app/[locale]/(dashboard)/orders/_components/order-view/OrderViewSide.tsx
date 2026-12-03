@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowRight, PhoneCall } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 
@@ -14,22 +14,18 @@ import { useEnterNavigation } from "@/hooks/useEnterNavigation";
 import { Link } from "@/i18n/navigation";
 import { formatDashboardDateTime } from "@/lib/datetime-display";
 import { numberTextClass } from "@/lib/number-font";
-import { buildOrderProgress, type OrderProgressStep } from "@/lib/orders/order-progress";
+import { ACTIVITY_SHOWN, courierName, describeOrderActivity, type ActivityWords } from "@/lib/orders/order-activity";
+import { formatOrderFlagLabel } from "@/lib/orders/order-flags";
+import { formatPaymentProviderLabel } from "@/lib/orders/payment-statuses";
 import { cn } from "@/lib/utils";
 import type { Order } from "@/types";
 
 import { CopyIconButton } from "../CopyIconButton";
-import { FraudBadge, isFraudRiskLevel } from "../FraudBadge";
+import { FRAUD_RISK_NAME_KEY, FraudBadge, isFraudRiskLevel } from "../FraudBadge";
 import { FraudCheckButton } from "../FraudCheckButton";
 import type { OrderViewFraud } from "./OrderView";
 import { PHONE_ORDER, ViewCard } from "./OrderViewMain";
 import type { OrderEdit } from "./useOrderEdit";
-
-/** The courier as the order names it ("steadfast"), as a name ("Steadfast"). */
-function courierName(provider: string | undefined): string {
-  const name = (provider || "").trim();
-  return name ? name.charAt(0).toUpperCase() + name.slice(1) : "";
-}
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -69,93 +65,90 @@ export function OrderViewSide({
   );
 }
 
+/** The timeline's words: this page's own, the flag and wallet names, the fraud check's colours. */
+function useActivityWords(): ActivityWords {
+  const t = useTranslations("orderView");
+  const tPages = useTranslations("pages");
+  const tFraud = useTranslations("fraudCheck");
+  const { currencySymbol } = useBranding();
+  return {
+    t: (key, values) => t(key, values),
+    money: (amount) => `${currencySymbol}${Number(amount || 0).toLocaleString()}`,
+    wallet: (provider) => formatPaymentProviderLabel(provider, (key) => tPages(key)),
+    flag: (flag) => formatOrderFlagLabel(flag, (key) => tPages(key)),
+    risk: (risk) => (isFraudRiskLevel(risk) ? tFraud(FRAUD_RISK_NAME_KEY[risk]) : null),
+    parcels: (count, ratio) => tFraud("riskParcels", { count, ratio }),
+  };
+}
+
+/**
+ * The order's timeline (owner, 2026-12-03): only what happened, newest first -- what, when, who and a short detail --
+ * the last 10, then Show all. Until the whole order comes (or from an older API), the card waits.
+ */
 function ProgressCard({ order, className }: { order: Order; className: string }) {
   const t = useTranslations("orderView");
   const locale = useLocale();
   const numClass = numberTextClass(locale);
-  const courier = courierName(order.courier_provider);
+  const words = useActivityWords();
+  const [showAll, setShowAll] = useState(false);
 
-  function label(step: OrderProgressStep): string {
-    switch (step.key) {
-      case "placed":
-        return t("placed");
-      case "confirmed":
-        return order.dispatched_by_autopilot ? t("confirmedAuto") : t("confirmed");
-      case "sent":
-        return courier ? t("sentTo", { courier }) : t("sentCourier");
-      case "on_the_way":
-        return t("onTheWay");
-      case "delivered":
-      case "next_deliver":
-        return t("delivered");
-      case "partial":
-        return t("partial");
-      case "returned":
-        return t("returned");
-      case "cancelled":
-        return t("cancelled");
-      case "next_confirm":
-        return t("confirmed");
-      case "next_send":
-        return t("sentCourier");
-    }
+  if (!order.activity) {
+    return (
+      <ViewCard title={t("progress")} className={className}>
+        <div className="flex flex-col gap-3" aria-hidden>
+          <div className="h-9 animate-pulse rounded-card bg-muted/70" />
+          <div className="h-9 animate-pulse rounded-card bg-muted/50" />
+        </div>
+      </ViewCard>
+    );
   }
 
-  /** Under a step: when it happened, or whom the next step waits for. */
-  function under(step: OrderProgressStep): string | null {
-    if (step.at) return formatDashboardDateTime(step.at, locale);
-    if (step.state !== "now") return null;
-    if (step.key === "next_confirm" && order.status === "payment_pending") {
-      return order.payment_status === "submitted" ? t("waitingVerify") : t("waitingPayment");
-    }
-    return step.key === "next_confirm" || step.key === "next_send" ? t("waitingYou") : null;
-  }
-
-  const steps = buildOrderProgress(order);
+  const rows = describeOrderActivity(order.activity, words);
+  const shown = showAll ? rows : rows.slice(0, ACTIVITY_SHOWN);
   return (
     <ViewCard title={t("progress")} className={className}>
       <ol className="text-sm">
-        {steps.map((step, index) => {
-          const last = index === steps.length - 1;
-          const when = under(step);
+        {shown.map((row, index) => {
+          const last = index === shown.length - 1;
           return (
-            <li key={step.key} className={cn("relative pl-6", !last && "pb-4")}>
+            <li key={row.key} className={cn("relative pl-6", !last && "pb-4")}>
               {!last ? (
-                <span
-                  aria-hidden
-                  className={cn(
-                    "absolute left-[5px] top-3.5 bottom-0 border-l-[1.5px]",
-                    step.state === "done" || step.state === "bad"
-                      ? "border-foreground/30"
-                      : "border-dashed border-border",
-                  )}
-                />
+                <span aria-hidden className="absolute left-[5px] top-3.5 bottom-0 border-l-[1.5px] border-foreground/30" />
               ) : null}
               <span
                 aria-hidden
                 className={cn(
                   "absolute left-0 top-1 size-3 rounded-full border-[1.5px]",
-                  step.state === "done" && "border-foreground bg-foreground",
-                  step.state === "bad" && "border-rose-500 bg-rose-500",
-                  step.state === "now" && "border-foreground bg-card",
-                  step.state === "todo" && "border-muted-foreground/50 bg-card",
+                  row.bad ? "border-rose-500 bg-rose-500" : "border-foreground bg-foreground",
                 )}
               />
-              <p
-                className={cn(
-                  "font-medium",
-                  step.state === "todo" || step.state === "now" ? "text-muted-foreground" : "text-foreground",
-                  step.state === "bad" && "text-rose-700 dark:text-rose-300",
-                  step.state === "now" && step.key === "on_the_way" && "text-foreground",
-                )}
-              >
-                {label(step)}
+              <p className={cn("font-medium", row.bad ? "text-rose-700 dark:text-rose-300" : "text-foreground")}>
+                {row.title}
               </p>
-              {when ? <p className={cn("text-xs text-muted-foreground", numClass)}>{when}</p> : null}
+              <p className={cn("text-xs text-muted-foreground", numClass)}>
+                {formatDashboardDateTime(row.at, locale)}
+                {row.who ? ` · ${row.who}` : null}
+              </p>
+              {row.details.map((detail, at) => (
+                <p key={at} className={cn("text-xs text-muted-foreground", numClass)}>
+                  {detail}
+                </p>
+              ))}
             </li>
           );
         })}
       </ol>
+      {rows.length > ACTIVITY_SHOWN ? (
+        <Button
+          type="button"
+          variant="link"
+          size="sm"
+          className="mt-2 h-auto px-0"
+          onClick={() => setShowAll((all) => !all)}
+        >
+          {showAll ? t("actShowFewer") : t("actShowAll", { count: rows.length })}
+        </Button>
+      ) : null}
     </ViewCard>
   );
 }

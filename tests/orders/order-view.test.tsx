@@ -25,7 +25,7 @@ vi.mock("@/components/orders/OrderInvoiceButton", () => ({ OrderInvoiceButton: (
 import { OrderView, OrderViewEmpty, type OrderViewFraud } from "@/app/[locale]/(dashboard)/orders/_components/order-view/OrderView";
 import type { OrderActions } from "@/app/[locale]/(dashboard)/orders/_components/useOrderActions";
 import { orderDetailQueryKey } from "@/lib/query-keys";
-import type { Order } from "@/types";
+import type { Order, OrderActivityLine } from "@/types";
 import bn from "../../messages/bn.json";
 import en from "../../messages/en.json";
 
@@ -102,6 +102,22 @@ function view(
   );
 }
 
+/** The Order progress card's markup: from its title to the Courier card's. */
+function progressCard(html: string): string {
+  const start = html.indexOf(`>${en.orderView.progress}<`);
+  return html.slice(start, html.indexOf(`>${en.pages.orderDetailCourier}<`, start));
+}
+
+/** A timeline line (api 1.227.0 `activity`), by Rahim unless said. */
+function line(
+  kind: OrderActivityLine["kind"],
+  at: string,
+  detail: Record<string, unknown>,
+  actor: OrderActivityLine["actor"] = { kind: "staff", name: "Rahim" },
+): OrderActivityLine {
+  return { kind, at, actor, detail, rebuilt: false };
+}
+
 const customer = {
   public_id: "cus_1",
   name: "Rahim Uddin",
@@ -173,11 +189,23 @@ describe("the open order's cards", () => {
         confirmed_at: "2026-12-02T09:10:00Z",
         dispatched_at: "2026-12-02T09:11:00Z",
         customer,
+        activity: [
+          line("courier", "2026-12-02T09:11:00Z", { from: "not_dispatched", to: "in_transit", provider: "steadfast", consignment: "SF-88213490" }),
+          line("status", "2026-12-02T09:10:00Z", { from: "pending", to: "confirmed" }, { kind: "autopilot", name: "" }),
+          line("placed", "2026-12-02T08:58:00Z", { from: "shop" }, { kind: "customer", name: "" }),
+        ],
       }),
     });
     expect(html).toContain(en.orderView.progress);
-    expect(html).toContain("Sent to Steadfast");
-    expect(html).toContain(">On the way<");
+    // Only what happened, newest first: no step still to come.
+    const progress = progressCard(html);
+    const order_ = ["Sent to Steadfast", ">Confirmed<", ">Order placed<"].map((text) => progress.indexOf(text));
+    expect(order_.every((at) => at > 0)).toBe(true);
+    expect([...order_].sort((a, b) => a - b)).toEqual(order_);
+    expect(progress).toContain("Rahim");
+    expect(progress).toContain("Autopilot");
+    expect(progress).toContain("from the shop");
+    expect(progress).not.toContain(">Delivered<");
     expect(html).toContain("Bought here: 2 orders · ৳3,790");
     expect(html).toContain(">Repeated<");
     expect(html).toContain('href="tel:01712345678"');
@@ -186,12 +214,22 @@ describe("the open order's cards", () => {
     expect(html).toContain(en.orderView.cashOnDelivery);
   });
 
-  test("an older API: the steps without times, no bought-here line", () => {
+  test("an order with no timeline yet (an older API): the card waits, no bought-here line", () => {
     const html = view({ whole: order({ status: "confirmed", customer: { public_id: "cus_1", name: "R", phone: "0" } }) });
-    expect(html).toContain(">Confirmed<");
-    expect(html).toContain(en.orderView.waitingYou);
+    const progress = progressCard(html);
+    expect(progress).toContain("animate-pulse");
+    expect(progress).not.toContain(">Confirmed<");
     expect(html).not.toContain("Bought here");
     expect(html).toContain(en.orderView.notSent);
+  });
+
+  test("the last 10 lines, then Show all", () => {
+    const activity = Array.from({ length: 12 }, (_, i) =>
+      line("note", `2026-12-02T${String(20 - i).padStart(2, "0")}:00:00Z`, { action: "changed" }),
+    );
+    const html = view({ whole: order({ activity }) });
+    expect(html.match(/>Note changed</g)?.length).toBe(10);
+    expect(html).toContain(">Show all (12)<");
   });
 
   test("a link to an order not on this page still opens it (no list row)", () => {

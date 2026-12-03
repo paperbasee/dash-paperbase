@@ -103,6 +103,19 @@ export interface OrderCustomer {
   is_repeat_customer?: boolean;
 }
 
+/**
+ * One thing that happened to an order (api `OrderActivity`): what (`kind` + `detail`), when, and who -- a team
+ * member or courier by name, Autopilot, the customer, Paperbase ("system"); null on a line rebuilt for an order older
+ * than the recording, where nobody was kept.
+ */
+export interface OrderActivityLine {
+  kind: "placed" | "status" | "payment" | "items" | "customer" | "shipping" | "note" | "flag" | "fraud" | "courier";
+  at: string;
+  actor: { kind: "staff" | "autopilot" | "customer" | "courier" | "system"; name: string } | null;
+  detail: Record<string, unknown>;
+  rebuilt: boolean;
+}
+
 export interface Order {
   public_id: string;
   order_number: string;
@@ -143,6 +156,11 @@ export interface Order {
   dispatched_at?: string | null;
   delivered_at?: string | null;
   returned_at?: string | null;
+  /**
+   * What happened to the order, newest first, with who and when (one order only, api 1.227.0): the open order's
+   * timeline. Absent from list rows, and while the whole order loads.
+   */
+  activity?: OrderActivityLine[];
   /** The customer record behind the order (one order only); null when there is none. */
   customer?: OrderCustomer | null;
   delivery_status:

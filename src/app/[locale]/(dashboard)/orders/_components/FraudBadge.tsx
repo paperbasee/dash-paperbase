@@ -46,7 +46,8 @@ const NAME_TONE: Record<FraudRiskLevel, string> = {
   risky: "text-red-700 dark:text-red-400",
 };
 
-const NAME_KEY: Record<FraudRiskLevel, string> = {
+/** A colour's name in `fraudCheck` messages: the badge, and the order's timeline ("Fraud check: Good buyer"). */
+export const FRAUD_RISK_NAME_KEY: Record<FraudRiskLevel, string> = {
   safe: "riskSafe",
   caution: "riskCaution",
   new: "riskNew",
@@ -90,7 +91,7 @@ export function FraudMark({
       )}
     >
       <ShieldCheck className="size-3 shrink-0" aria-hidden />
-      {t(NAME_KEY[level])}
+      {t(FRAUD_RISK_NAME_KEY[level])}
       {known ? ` ${Math.round(successRatio as number)}%` : null}
     </span>
   );
@@ -171,7 +172,7 @@ export function FraudBadge({
 }) {
   const t = useTranslations("fraudCheck");
   const warning = keyTrouble ? t(KEY_TROUBLE_WORDS[keyTrouble]) : null;
-  const name = t(NAME_KEY[level]);
+  const name = t(FRAUD_RISK_NAME_KEY[level]);
   const known = level !== "new" && successRatio != null && !!totalParcels;
   const share = known ? (successRatio as number) : null;
   const under = known ? t("riskParcelsShort", { count: totalParcels as number }) : t("riskNoParcelsShort");
