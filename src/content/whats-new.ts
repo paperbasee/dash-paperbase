@@ -88,6 +88,21 @@ export const WHATS_NEW_MAX_ENTRIES = 30;
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    id: "2026-12-06-add-order-beside-your-orders",
+    date: "2026-12-06",
+    version: "4.215.0",
+    tag: "improved",
+    title: {
+      en: "Add an order without leaving your orders",
+      bn: "অর্ডারের তালিকা না ছেড়েই অর্ডার যোগ করুন",
+    },
+    body: {
+      en: "Add order now opens the form on the right of the Orders page, where an open order shows, and your list stays beside it. Each product shows its photo. When you save, the new order opens right there.",
+      bn: "এখন 'অর্ডার যোগ করুন' চাপলে ফর্মটি খোলে অর্ডার পেজের ডান দিকে, যেখানে খোলা অর্ডার দেখায়, আর আপনার তালিকা পাশেই থাকে। প্রতিটি পণ্যের ছবি দেখায়। সেভ করলে নতুন অর্ডারটি সেখানেই খুলে যায়।",
+    },
+    href: "/orders",
+  },
+  {
     id: "2026-12-06-easier-order-editing",
     date: "2026-12-06",
     version: "4.214.0",
@@ -511,19 +526,5 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
       bn: "আপনার টিম এখন যেকোনো অর্ডারে একটি নোট রাখতে পারে: অর্ডার পেজে অর্ডার নম্বরের পাশের ছোট টার্গেট আইকনে ক্লিক করুন। রঙিন আইকনের ওপর মাউস রাখলে নোটটি পড়া যায়। এটি শুধু আপনার টিম দেখতে পায়, গ্রাহক কখনো দেখেন না।",
     },
     href: "/orders",
-  },
-  {
-    id: "2026-11-01-security-updates-for-your-shop",
-    date: "2026-11-01",
-    version: "4.191.2",
-    tag: "fixed",
-    title: {
-      en: "Security updates for your shop",
-      bn: "আপনার দোকানে নিরাপত্তা আপডেট",
-    },
-    body: {
-      en: "We updated the parts your shop is built on and tightened how uploaded pictures are checked. Nothing changes in how you use it.",
-      bn: "আপনার দোকান যেসব অংশ দিয়ে তৈরি, সেগুলো আপডেট করেছি আর আপলোড করা ছবি যাচাইয়ের নিয়ম আরও কড়া করেছি। আপনার ব্যবহারে কিছুই বদলাবে না।",
-    },
   },
 ];
