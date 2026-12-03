@@ -88,6 +88,36 @@ export const WHATS_NEW_MAX_ENTRIES = 30;
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    id: "2026-12-06-easier-order-editing",
+    date: "2026-12-06",
+    version: "4.214.0",
+    tag: "improved",
+    title: {
+      en: "Easier delivery and sizes when you edit an order",
+      bn: "অর্ডার এডিটে ডেলিভারি আর সাইজ বেছে নেওয়া এখন সহজ",
+    },
+    body: {
+      en: "When you edit or add an order, pick the delivery area with one tap and see each delivery option with its price, as your shoppers do at checkout. Sizes and colours are buttons that show what is sold out and how many are left, and the new total shows next to the old one.",
+      bn: "অর্ডার এডিট বা যোগ করার সময় এক চাপে ডেলিভারি এলাকা বেছে নিন, আর প্রতিটি ডেলিভারি অপশনের দাম দেখুন, যেমন ক্রেতারা চেকআউটে দেখেন। সাইজ আর রং এখন বোতাম, তাতে দেখা যায় কোনটা স্টকে নেই আর কয়টা বাকি, আর নতুন মোট দেখায় আগের মোটের পাশে।",
+    },
+    href: "/orders",
+  },
+  {
+    id: "2026-12-06-simpler-shipping-settings",
+    date: "2026-12-06",
+    version: "4.214.0",
+    tag: "improved",
+    title: {
+      en: "Shipping settings, one delivery area at a time",
+      bn: "শিপিং সেটিংস, এক এক ডেলিভারি এলাকা ধরে",
+    },
+    body: {
+      en: "Settings, Shipping now lists your delivery areas, each with its delivery options and prices right in it. Add an option with a name and a price, make it free above an order total, or switch it off in one area only. You can also set each area's delivery time.",
+      bn: "সেটিংসের শিপিং অংশে এখন আপনার ডেলিভারি এলাকাগুলো দেখায়, প্রতিটির ভেতরেই তার ডেলিভারি অপশন আর দাম। নাম আর দাম দিয়ে অপশন যোগ করুন, নির্দিষ্ট মোটের ওপরে ফ্রি করুন, বা শুধু একটি এলাকায় বন্ধ রাখুন। প্রতিটি এলাকার ডেলিভারির সময়ও এখন ঠিক করা যায়।",
+    },
+    href: "/settings?tab=shipping",
+  },
+  {
     id: "2026-12-06-order-history",
     date: "2026-12-06",
     version: "4.213.0",
@@ -495,34 +525,5 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
       en: "We updated the parts your shop is built on and tightened how uploaded pictures are checked. Nothing changes in how you use it.",
       bn: "আপনার দোকান যেসব অংশ দিয়ে তৈরি, সেগুলো আপডেট করেছি আর আপলোড করা ছবি যাচাইয়ের নিয়ম আরও কড়া করেছি। আপনার ব্যবহারে কিছুই বদলাবে না।",
     },
-  },
-  {
-    id: "2026-11-01-security-updates",
-    date: "2026-11-01",
-    version: "4.191.1",
-    tag: "fixed",
-    title: {
-      en: "Security updates for the dashboard",
-      bn: "ড্যাশবোর্ডে নিরাপত্তা আপডেট",
-    },
-    body: {
-      en: "We updated the parts the dashboard is built on, closing known security issues. Nothing changes in how you use it.",
-      bn: "ড্যাশবোর্ড যেসব অংশ দিয়ে তৈরি, সেগুলো আপডেট করে জানা নিরাপত্তা সমস্যাগুলো বন্ধ করা হয়েছে। আপনার ব্যবহারে কিছুই বদলাবে না।",
-    },
-  },
-  {
-    id: "2026-10-14-sessions-show-email-changed",
-    date: "2026-10-14",
-    version: "4.191.0",
-    tag: "improved",
-    title: {
-      en: "Sessions say when a sign-in email changed",
-      bn: "সেশনে দেখা যায় কখন সাইন ইনের ইমেইল বদলেছে",
-    },
-    body: {
-      en: "If Paperbase support changes the email you sign in with, we email both addresses and sign you out everywhere. The shop owner sees why in Settings, Sessions.",
-      bn: "Paperbase সাপোর্ট যদি আপনার সাইন ইন করার ইমেইল বদলে দেয়, আমরা দুটো ঠিকানাতেই ইমেইল পাঠাই আর সব ডিভাইস থেকে আপনাকে সাইন আউট করে দিই। সেটিংস > সেশনে দোকানের মালিক এর কারণ দেখতে পান।",
-    },
-    href: "/settings?tab=sessions",
   },
 ];
