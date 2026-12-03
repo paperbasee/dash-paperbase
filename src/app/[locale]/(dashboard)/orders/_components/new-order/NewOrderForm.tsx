@@ -332,18 +332,19 @@ export function NewOrderForm({
                         return (
                           <tr key={item.key} className="bg-card">
                             <td className="px-3 py-2">
-                              {/* The product's photo beside its name (owner, 2026-12-03). */}
-                              <div className="flex min-w-0 items-center gap-2.5">
-                                <div className="size-10 shrink-0 overflow-hidden rounded-card bg-muted">
+                              {/* The product's photo, a big square, with its name beside it (owner,
+                                  2026-12-03); a long name takes two lines rather than being cut. */}
+                              <div className="flex min-w-0 items-center gap-3">
+                                <div className="size-20 shrink-0 overflow-hidden rounded-card bg-muted">
                                   {imageUrl ? (
                                     <img src={imageUrl} alt="" className="size-full object-cover" />
                                   ) : (
                                     <div className="flex size-full items-center justify-center">
-                                      <Package className="size-4 text-muted-foreground" aria-hidden />
+                                      <Package className="size-6 text-muted-foreground" aria-hidden />
                                     </div>
                                   )}
                                 </div>
-                                <p className="min-w-0 truncate font-medium text-foreground">
+                                <p className="line-clamp-2 min-w-0 font-medium text-foreground">
                                   {item.product_name}
                                 </p>
                               </div>
