@@ -20,7 +20,6 @@ import { joinVillageThanaDistrict } from "@/lib/orders/shipping-address-parts";
 import { orderFromAbandoned } from "@/lib/orders/order-from-abandoned";
 import {
   createOrderEditorVariantsFailureReporter,
-  ensureOrderEditorVariants,
   invalidateOrderEditorVariants,
 } from "@/lib/orders/order-editor-variants";
 import { createProductSearchScheduler } from "@/lib/orders/product-search-scheduler";
@@ -243,10 +242,6 @@ export function useNewOrder() {
   function handleSearch(value: string) {
     setQuery(value);
     productSearch.search(value);
-  }
-
-  function ensureVariantsLoaded(productId: string) {
-    ensureOrderEditorVariants(queryClient, productId);
   }
 
   function addProduct(product: Product) {
@@ -490,7 +485,6 @@ export function useNewOrder() {
     addProduct,
     updateItem,
     removeItem,
-    ensureVariantsLoaded,
     handleSubmit,
     router,
     navigate,

@@ -163,18 +163,3 @@ export function createOrderEditorVariantsFailureReporter() {
     return fresh;
   };
 }
-
-/**
- * Start loading a product's variants unless an entry already exists (loaded, loading or failed).
- * Safe to call on every focus or render: it never fires a second request for the same product.
- */
-export function ensureOrderEditorVariants(
-  queryClient: QueryClient,
-  productId: string,
-  http: OrderEditorVariantsHttp = api,
-): void {
-  if (!productId) return;
-  const options = orderEditorVariantsQueryOptions(productId, http);
-  if (queryClient.getQueryState(options.queryKey)) return;
-  void queryClient.prefetchQuery(options);
-}

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
 import type { LineItemEdit } from "@/components/orders/order-line-product-card";
@@ -10,7 +9,6 @@ import { useShippingZonesQuery } from "@/hooks/useShippingZonesQuery";
 import api from "@/lib/api";
 import { orderLineEditKey, type EditableOrderItem } from "@/lib/orders/editable-order-item";
 import { orderEditPayload, type OrderEditForm } from "@/lib/orders/order-edit-payload";
-import { ensureOrderEditorVariants } from "@/lib/orders/order-editor-variants";
 import {
   pricingPreviewDisplay,
   shouldRequestPricingPreview,
@@ -74,7 +72,6 @@ export type OrderEdit = ReturnType<typeof useOrderEdit>;
  */
 export function useOrderEdit({ order, onSaved }: { order: Order | undefined; onSaved: (fresh: Order) => void }) {
   const tPages = useTranslations("pages");
-  const queryClient = useQueryClient();
 
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -261,10 +258,6 @@ export function useOrderEdit({ order, onSaved }: { order: Order | undefined; onS
     setEdits((prev) => ({ ...prev, [orderLineEditKey(line)]: { ...lineEdit(line), variant_public_id: raw || null } }));
   }
 
-  function loadVariants(line: EditableOrderItem) {
-    if (line.product_public_id) ensureOrderEditorVariants(queryClient, line.product_public_id);
-  }
-
   function removeLine(line: EditableOrderItem) {
     setLines((prev) => prev.filter((one) => one.key !== line.key));
   }
@@ -347,7 +340,6 @@ export function useOrderEdit({ order, onSaved }: { order: Order | undefined; onS
     lineEdit,
     setQuantity,
     setVariant,
-    loadVariants,
     removeLine,
     variantsByProductId,
     variantsLoadingByProductId,

@@ -43,8 +43,7 @@ function card(item: OrderItem, editing: boolean, locale: "en" | "bn" = "en") {
         variants={[]}
         variantsLoading={false}
         onQuantityChange={noop}
-        onVariantChange={noop}
-        onVariantFocus={noop}
+        onVariantPick={noop}
         onRemove={noop}
       />
     </NextIntlClientProvider>,

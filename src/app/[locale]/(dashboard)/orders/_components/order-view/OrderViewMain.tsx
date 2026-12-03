@@ -185,8 +185,7 @@ export function OrderViewMain({
                           line.product_public_id ? (edit.variantsLoadingByProductId[line.product_public_id] ?? false) : false
                         }
                         onQuantityChange={(e) => edit.setQuantity(line, e.target.value, chosen?.available_quantity)}
-                        onVariantChange={(e) => edit.setVariant(line, e.target.value)}
-                        onVariantFocus={() => edit.loadVariants(line)}
+                        onVariantPick={(variantPublicId) => edit.setVariant(line, variantPublicId)}
                         onRemove={() => edit.removeLine(line)}
                       />
                     );

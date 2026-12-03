@@ -5,10 +5,10 @@ import { Loader2, Trash } from "lucide-react";
 import { useBranding } from "@/context/BrandingContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormField } from "@/components/ui/form-field";
 import { DeliveryPicker } from "@/components/orders/DeliveryPicker";
+import { VariantChips } from "@/components/orders/VariantChips";
 import { pickArea } from "@/lib/orders/delivery-picker";
 import { DistrictPicker } from "@/components/orders/DistrictPicker";
 import { numberTextClass } from "@/lib/number-font";
@@ -47,7 +47,6 @@ export default function NewOrderPage() {
     addProduct,
     updateItem,
     removeItem,
-    ensureVariantsLoaded,
     handleSubmit,
     router,
   } = useNewOrder();
@@ -319,52 +318,14 @@ export default function NewOrderPage() {
                               )}
                             </td>
                             <td className="px-3 py-2">
-                              <div className="flex flex-col gap-1">
-                                <div className="flex items-center gap-2">
-                                <Select
-                                  size="sm"
-                                  className={cn(
-                                    "w-[190px]",
-                                    rowVariantErr && "border-destructive",
-                                  )}
-                                  value={item.variant_public_id ?? ""}
-                                  onFocus={() =>
-                                    ensureVariantsLoaded(item.product_public_id)
-                                  }
-                                  onChange={(e) => {
-                                    const raw = e.target.value;
-                                    updateItem(
-                                      item.key,
-                                      "variant_public_id",
-                                      raw || null
-                                    );
-                                  }}
-                                  disabled={loadingVariants}
-                                  aria-invalid={!!rowVariantErr}
-                                >
-                                  <option value="">
-                                    {loadingVariants ? tCommon("loading") : tPages("orderNewVariantDefault")}
-                                  </option>
-                                  {variants.map((v) => (
-                                    <option key={v.public_id} value={v.public_id}>
-                                      {(v.option_labels?.join(" · ") || v.sku) ??
-                                        v.public_id}
-                                    </option>
-                                  ))}
-                                </Select>
-
-                                {selectedVariant && (
-                                  <span className="whitespace-nowrap text-xs text-muted-foreground">
-                                    {tPages("orderNewStock")}:{" "}
-                                    <span className={numClass}>
-                                      {selectedVariant.available_quantity}
-                                    </span>
-                                  </span>
-                                )}
-                              </div>
-                                {rowVariantErr && (
-                                  <p className="text-xs text-destructive">{rowVariantErr}</p>
-                                )}
+                              <div className="flex min-w-[190px] flex-col gap-1">
+                                <VariantChips
+                                  variants={variants}
+                                  pickedId={item.variant_public_id}
+                                  loading={loadingVariants}
+                                  onPick={(variantPublicId) => updateItem(item.key, "variant_public_id", variantPublicId)}
+                                />
+                                {rowVariantErr && <p className="text-xs text-destructive">{rowVariantErr}</p>}
                               </div>
                             </td>
                             <td className="px-3 py-2">

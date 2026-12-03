@@ -6,7 +6,7 @@ import { Package, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ClickableText } from "@/components/ui/clickable-text";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { VariantChips } from "@/components/orders/VariantChips";
 import type { OrderLineDisplayItem } from "@/lib/orders/editable-order-item";
 import { resolveOrderLineImageUrl } from "@/lib/orders/resolve-order-line-image";
 import type { ProductVariant } from "@/types";
@@ -27,8 +27,7 @@ export type OrderLineProductCardProps = {
   variants: ProductVariant[];
   variantsLoading: boolean;
   onQuantityChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onVariantChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
-  onVariantFocus: () => void;
+  onVariantPick: (variantPublicId: string) => void;
   onRemove: () => void;
 };
 
@@ -40,14 +39,12 @@ function OrderLineProductCardInner({
   variants,
   variantsLoading,
   onQuantityChange,
-  onVariantChange,
-  onVariantFocus,
+  onVariantPick,
   onRemove,
 }: OrderLineProductCardProps) {
   const locale = useLocale();
   const numClass = numberTextClass(locale);
   const tPages = useTranslations("pages");
-  const tCommon = useTranslations("common");
   // Another department's line, for a Staff member limited to categories: it stays as it is
   // while they edit the order (the API refuses a change to it too).
   const notYours = item.in_your_categories === false;
@@ -232,32 +229,14 @@ function OrderLineProductCardInner({
           )}
         </div>
 
-        {editing && !isUnavailable && (
-          <div className="w-full min-w-0 space-y-1.5">
-            <span className="block text-left text-xs font-medium text-muted-foreground">
-              {tPages("orderNewColVariant")}
-            </span>
-            <div className="w-full min-w-0">
-              <Select
-                className="h-8 w-full min-w-0 py-1"
-                size="sm"
-                value={edit?.variant_public_id ?? ""}
-                onFocus={onVariantFocus}
-                onChange={onVariantChange}
-                disabled={variantsLoading || isUnavailable}
-              >
-                <option value="">
-                  {variantsLoading ? tCommon("loading") : tPages("orderNewVariantDefault")}
-                </option>
-                {variants.map((v) => (
-                  <option key={v.public_id} value={v.public_id}>
-                    {(v.option_labels?.join(" · ") || v.sku) ?? v.public_id}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          </div>
-        )}
+        {editing && !isUnavailable ? (
+          <VariantChips
+            variants={variants}
+            pickedId={edit?.variant_public_id ?? null}
+            loading={variantsLoading}
+            onPick={onVariantPick}
+          />
+        ) : null}
       </div>
     </div>
   );

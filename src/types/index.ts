@@ -284,8 +284,17 @@ export interface ProductVariant {
   is_active: boolean;
   attribute_value_public_ids: string[];
   option_labels: string[];
+  /** Each option by name, in the labels' order (api 1.228.0): the order editors' chips. */
+  options?: ProductVariantOption[];
   created_at: string;
   updated_at: string;
+}
+
+/** One option of a variant: Color White. */
+export interface ProductVariantOption {
+  attribute: string;
+  value: string;
+  value_public_id: string;
 }
 
 /** Admin API: global attribute type (Color, Size, …). */
