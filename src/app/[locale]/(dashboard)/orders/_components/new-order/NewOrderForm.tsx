@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Trash } from "lucide-react";
+import { Package, Trash } from "lucide-react";
 import { useBranding } from "@/context/BrandingContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,7 @@ import { FormField } from "@/components/ui/form-field";
 import { DeliveryPicker } from "@/components/orders/DeliveryPicker";
 import { VariantChips } from "@/components/orders/VariantChips";
 import { pickArea } from "@/lib/orders/delivery-picker";
+import { resolveOrderLineImageUrl } from "@/lib/orders/resolve-order-line-image";
 import { DistrictPicker } from "@/components/orders/DistrictPicker";
 import { numberTextClass } from "@/lib/number-font";
 import { cn } from "@/lib/utils";
@@ -325,14 +326,27 @@ export function NewOrderForm({
                         const rowVariantErr =
                           fieldErrors[`items.${index}.variant_public_id`];
                         const rowProductErr = fieldErrors[`items.${index}.product_public_id`];
+                        const imageUrl = resolveOrderLineImageUrl(item.product_image);
                         const rowQtyErr = fieldErrors[`items.${index}.quantity`];
                         const rowPriceErr = fieldErrors[`items.${index}.unit_price`];
                         return (
                           <tr key={item.key} className="bg-card">
                             <td className="px-3 py-2">
-                              <p className="truncate font-medium text-foreground">
-                                {item.product_name}
-                              </p>
+                              {/* The product's photo beside its name (owner, 2026-12-03). */}
+                              <div className="flex min-w-0 items-center gap-2.5">
+                                <div className="size-10 shrink-0 overflow-hidden rounded-card bg-muted">
+                                  {imageUrl ? (
+                                    <img src={imageUrl} alt="" className="size-full object-cover" />
+                                  ) : (
+                                    <div className="flex size-full items-center justify-center">
+                                      <Package className="size-4 text-muted-foreground" aria-hidden />
+                                    </div>
+                                  )}
+                                </div>
+                                <p className="min-w-0 truncate font-medium text-foreground">
+                                  {item.product_name}
+                                </p>
+                              </div>
                               {rowProductErr && (
                                 <p className="mt-1 text-xs text-destructive">{rowProductErr}</p>
                               )}
