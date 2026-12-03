@@ -88,6 +88,21 @@ export const WHATS_NEW_MAX_ENTRIES = 30;
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    id: "2026-12-05-orders-on-your-phone",
+    date: "2026-12-05",
+    version: "4.212.0",
+    tag: "improved",
+    title: {
+      en: "An order reads better on your phone",
+      bn: "ফোনে অর্ডার এখন আরও সহজে পড়া যায়",
+    },
+    body: {
+      en: "On a phone, an open order now shows its products first, then the customer and the fraud check, then the bill, your note, its progress and the courier.",
+      bn: "ফোনে খোলা অর্ডারে এখন প্রথমে পণ্য, তারপর গ্রাহক ও ফ্রড চেক, এরপর বিল, আপনার নোট, অগ্রগতি আর কুরিয়ার দেখায়।",
+    },
+    href: "/orders",
+  },
+  {
     id: "2026-12-05-new-orders-stand-out",
     date: "2026-12-05",
     version: "4.211.0",
@@ -509,19 +524,5 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
       bn: "সেটিংসের ডোমেইন অংশ এখন পরীক্ষা করে ক্রেতারা আপনার নিজের ডোমেইনে নিরাপদে ঢুকতে পারছেন কিনা, আর না পারলে ঠিক কী বদলাতে হবে তা বলে দেয়, যেমন Cloudflare-এ। কিছু বদলানোর পর “আবার পরীক্ষা করুন” চাপুন।",
     },
     href: "/settings?tab=domains",
-  },
-  {
-    id: "2026-10-09-a-cleaner-notice-at-the-top",
-    date: "2026-10-09",
-    version: "4.189.5",
-    tag: "improved",
-    title: {
-      en: "A cleaner notice at the top",
-      bn: "উপরের নোটিশ আরও পরিষ্কার",
-    },
-    body: {
-      en: "During maintenance or a problem, the notice at the top of your dashboard now starts straight with its words. Its colour still tells you which it is.",
-      bn: "রক্ষণাবেক্ষণ বা কোনো সমস্যার সময় ড্যাশবোর্ডের উপরের নোটিশ এখন সরাসরি লেখা দিয়ে শুরু হয়। কোনটা কী, তা এর রং দেখেই বোঝা যায়।",
-    },
   },
 ];
