@@ -606,6 +606,8 @@ export interface AbandonedCheckout {
   email: string;
   shipping_address: string;
   district: string;
+  /** Apart from the address, unlike an order's: the shopper may have left before typing it (api 1.231.0). */
+  thana: string;
   items: AbandonedCheckoutItem[];
   item_count: number;
   value: string | number;

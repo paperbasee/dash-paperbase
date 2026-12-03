@@ -1,7 +1,5 @@
 import type { AbandonedCheckout } from "@/types";
 
-import { splitShippingAddressForForm } from "./shipping-address-parts";
-
 /**
  * What the new order form starts from when an abandoned checkout is converted
  * (owner, 2026-09-27): the shopper's details as they typed them, and their
@@ -11,14 +9,13 @@ import { splitShippingAddressForForm } from "./shipping-address-parts";
  * price is derived from the product"), so it carries none of its own.
  */
 export function orderFromAbandoned(row: AbandonedCheckout) {
-  const { village, thana } = splitShippingAddressForForm(row.shipping_address, row.district);
   return {
     form: {
       shipping_name: row.name,
       phone: row.phone,
       email: row.email,
-      village,
-      thana,
+      village: row.shipping_address,
+      thana: row.thana,
       district: row.district,
     },
     // A line whose product has since gone has nothing to order.

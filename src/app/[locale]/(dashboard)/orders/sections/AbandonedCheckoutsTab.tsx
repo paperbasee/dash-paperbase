@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DeferredNavLink } from "@/components/navigation/DeferredNavLink";
 import { newOrderHref } from "@/lib/orders/orders-panel";
+import { joinVillageThanaDistrict } from "@/lib/orders/shipping-address-parts";
 import { useLocale, useTranslations } from "next-intl";
 import { toLocaleDigits } from "@/lib/locale-digits";
 import { numberTextClass } from "@/lib/number-font";
@@ -122,8 +123,7 @@ export function AbandonedCheckoutsTab() {
                   {openRow === row.id ? (
                     <span className="mt-2 block text-xs leading-relaxed">
                       {row.email ? <>{row.email}<br /></> : null}
-                      {row.shipping_address || "—"}
-                      {row.district ? `, ${row.district}` : ""}
+                      {joinVillageThanaDistrict(row.shipping_address, row.thana, row.district) || "—"}
                     </span>
                   ) : null}
                 </td>

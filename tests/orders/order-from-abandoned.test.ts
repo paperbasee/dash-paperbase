@@ -10,7 +10,8 @@ const row: AbandonedCheckout = {
   name: "Rahim",
   phone: "01712345678",
   email: "",
-  shipping_address: "House 12, Road 4, Mirpur",
+  shipping_address: "House 12, Road 4",
+  thana: "Mirpur",
   district: "Dhaka",
   items: [
     { name: "Panjabi", variant: "PJ-XL", product_public_id: "prd_1", variant_public_id: "var_1", quantity: 2, unit_price: "1200.00" },
@@ -26,8 +27,13 @@ describe("converting an abandoned checkout", () => {
   it("starts from what the shopper typed", () => {
     const { form } = orderFromAbandoned(row);
     expect(form).toMatchObject({ shipping_name: "Rahim", phone: "01712345678", district: "Dhaka" });
-    // The storefront's "address line, thana": the last part is the thana.
     expect(form.thana).toBe("Mirpur");
+    expect(form.village).toBe("House 12, Road 4");
+  });
+
+  it("leaves the thana empty for a shopper who left before typing it, never a piece of their street", () => {
+    const { form } = orderFromAbandoned({ ...row, thana: "" });
+    expect(form.thana).toBe("");
     expect(form.village).toBe("House 12, Road 4");
   });
 
