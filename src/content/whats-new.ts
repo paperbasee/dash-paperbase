@@ -90,15 +90,15 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
     id: "2026-12-06-add-order-beside-your-orders",
     date: "2026-12-06",
-    version: "4.215.0",
+    version: "4.216.0",
     tag: "improved",
     title: {
       en: "Add an order without leaving your orders",
       bn: "অর্ডারের তালিকা না ছেড়েই অর্ডার যোগ করুন",
     },
     body: {
-      en: "Add order now opens the form on the right of the Orders page, where an open order shows, and your list stays beside it. Each product shows its photo. When you save, the new order opens right there.",
-      bn: "এখন 'অর্ডার যোগ করুন' চাপলে ফর্মটি খোলে অর্ডার পেজের ডান দিকে, যেখানে খোলা অর্ডার দেখায়, আর আপনার তালিকা পাশেই থাকে। প্রতিটি পণ্যের ছবি দেখায়। সেভ করলে নতুন অর্ডারটি সেখানেই খুলে যায়।",
+      en: "Add order now opens the form on the right of the Orders page, where an open order shows, and your list stays beside it. Each product shows its photo and its price, which comes from the product and the size or colour picked. When you save, the new order opens right there.",
+      bn: "এখন 'অর্ডার যোগ করুন' চাপলে ফর্মটি খোলে অর্ডার পেজের ডান দিকে, যেখানে খোলা অর্ডার দেখায়, আর আপনার তালিকা পাশেই থাকে। প্রতিটি পণ্যের ছবি আর দাম দেখায়, দাম আসে পণ্য আর বেছে নেওয়া সাইজ বা রং থেকে। সেভ করলে নতুন অর্ডারটি সেখানেই খুলে যায়।",
     },
     href: "/orders",
   },
