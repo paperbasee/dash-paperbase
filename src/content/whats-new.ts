@@ -90,15 +90,15 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
     id: "2026-12-05-orders-on-your-phone",
     date: "2026-12-05",
-    version: "4.212.0",
+    version: "4.212.1",
     tag: "improved",
     title: {
-      en: "An order reads better on your phone",
-      bn: "ফোনে অর্ডার এখন আরও সহজে পড়া যায়",
+      en: "Who ordered comes first on an open order",
+      bn: "খোলা অর্ডারে এখন আগে দেখায় কে অর্ডার করেছে",
     },
     body: {
-      en: "On a phone, an open order now shows its products first, then the customer and the fraud check, then the bill, your note, its progress and the courier.",
-      bn: "ফোনে খোলা অর্ডারে এখন প্রথমে পণ্য, তারপর গ্রাহক ও ফ্রড চেক, এরপর বিল, আপনার নোট, অগ্রগতি আর কুরিয়ার দেখায়।",
+      en: "On a wide screen, the customer and the fraud check now head the right side, above the order's progress and the courier. On a phone, an open order shows its products, then the customer and the fraud check, then the bill, your note, its progress and the courier.",
+      bn: "বড় পর্দায় ডান দিকের শুরুতে এখন গ্রাহক আর ফ্রড চেক, তার নিচে অর্ডারের অগ্রগতি আর কুরিয়ার। ফোনে খোলা অর্ডারে প্রথমে পণ্য, তারপর গ্রাহক ও ফ্রড চেক, এরপর বিল, আপনার নোট, অগ্রগতি আর কুরিয়ার দেখায়।",
     },
     href: "/orders",
   },
