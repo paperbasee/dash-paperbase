@@ -88,6 +88,21 @@ export const WHATS_NEW_MAX_ENTRIES = 30;
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    id: "2026-12-06-abandoned-checkout-orders-say-so",
+    date: "2026-12-06",
+    version: "4.217.0",
+    tag: "new",
+    title: {
+      en: "See which orders came from abandoned checkouts",
+      bn: "কোন অর্ডার অসমাপ্ত চেকআউট থেকে এসেছে, দেখুন",
+    },
+    body: {
+      en: "When you turn an abandoned checkout into an order, the order now carries an \"Abandoned checkout\" mark, in your list and when you open it.",
+      bn: "অসমাপ্ত চেকআউটকে অর্ডারে রূপান্তর করলে এখন সেই অর্ডারে 'অসমাপ্ত চেকআউট' চিহ্ন থাকে, তালিকায় আর অর্ডারটি খুললেও।",
+    },
+    href: "/orders",
+  },
+  {
     id: "2026-12-06-add-order-beside-your-orders",
     date: "2026-12-06",
     version: "4.216.0",
@@ -511,20 +526,5 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
       bn: "ইন্টিগ্রেশন পেজ এখন পড়া আরও সহজ। প্রতিটি সেবার নিজের কার্ড আছে, আর সংযুক্ত, সংযুক্ত নয় বা শিগগিরই আসছে অনুযায়ী, কিংবা বিজ্ঞাপন ও ডেলিভারি অনুযায়ী ফিল্টার করতে পারবেন। সেবার চালু-বন্ধের সুইচ ও কানেকশনগুলো পাবেন বিস্তারিত দেখুন-এ।",
     },
     href: "/settings?tab=integrations",
-  },
-  {
-    id: "2026-11-01-notes-on-orders",
-    date: "2026-11-01",
-    version: "4.192.0",
-    tag: "new",
-    title: {
-      en: "A note on every order",
-      bn: "প্রতিটি অর্ডারে একটি নোট",
-    },
-    body: {
-      en: "Your team can now keep a note on any order: click the small target icon beside the order number in Orders. Point at a coloured icon to read the note. Only your team sees it, never the customer.",
-      bn: "আপনার টিম এখন যেকোনো অর্ডারে একটি নোট রাখতে পারে: অর্ডার পেজে অর্ডার নম্বরের পাশের ছোট টার্গেট আইকনে ক্লিক করুন। রঙিন আইকনের ওপর মাউস রাখলে নোটটি পড়া যায়। এটি শুধু আপনার টিম দেখতে পায়, গ্রাহক কখনো দেখেন না।",
-    },
-    href: "/orders",
   },
 ];
