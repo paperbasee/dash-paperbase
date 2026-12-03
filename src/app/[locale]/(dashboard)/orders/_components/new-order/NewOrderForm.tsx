@@ -335,7 +335,7 @@ export function NewOrderForm({
                               {/* The product's photo, a big square, with its name beside it (owner,
                                   2026-12-03); a long name takes two lines rather than being cut. */}
                               <div className="flex min-w-0 items-center gap-3">
-                                <div className="size-20 shrink-0 overflow-hidden rounded-card bg-muted">
+                                <div className="size-24 shrink-0 overflow-hidden rounded-card bg-muted">
                                   {imageUrl ? (
                                     <img src={imageUrl} alt="" className="size-full object-cover" />
                                   ) : (
