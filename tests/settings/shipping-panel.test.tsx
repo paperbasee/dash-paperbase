@@ -70,6 +70,13 @@ describe("the Shipping page", () => {
     expect(html).toContain(`>${en.pages.shippingAreaSwitchOn}<`);
   });
 
+  test("an area switched off moves to the bottom", () => {
+    const html = render();
+    const at = (name: string) => html.indexOf(`>${name}<`);
+    expect(at("Inside Dhaka")).toBeLessThan(at("Chattogram"));
+    expect(at("Chattogram")).toBeLessThan(at("Outside Dhaka"));
+  });
+
   test("each option's price in words: one price, free from, or its bands", () => {
     const html = render();
     expect(html).toContain("৳60");

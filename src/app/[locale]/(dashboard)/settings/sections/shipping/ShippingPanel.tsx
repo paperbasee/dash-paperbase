@@ -81,9 +81,12 @@ export default function ShippingPanel() {
         </p>
       ) : null}
 
-      {areas.map((area) => (
-        <AreaCard key={area.public_id} area={area} onChanged={changed} />
-      ))}
+      {/* The areas shoppers can pick first; one switched off moves to the bottom (owner, 2026-12-03). */}
+      {[...areas]
+        .sort((a, b) => Number(b.is_active) - Number(a.is_active))
+        .map((area) => (
+          <AreaCard key={area.public_id} area={area} onChanged={changed} />
+        ))}
     </div>
   );
 }

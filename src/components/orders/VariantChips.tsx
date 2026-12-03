@@ -26,12 +26,13 @@ export function VariantChips({
   const tCommon = useTranslations("common");
   const numClass = numberTextClass(useLocale());
 
-  if (loading) return <p className="text-xs text-muted-foreground">{tCommon("loading")}</p>;
+  if (loading) return <p className="w-full text-xs text-muted-foreground">{tCommon("loading")}</p>;
   const { groups, picked } = variantChips(variants, pickedId);
   if (groups.length === 0) return null;
 
   return (
-    <div className="space-y-2">
+    // Full width: the line card stacks its parts centred, and a narrower block sat in the middle (owner, 2026-12-03).
+    <div className="w-full min-w-0 space-y-2">
       {groups.map((group) => (
         <div key={group.attribute}>
           <p className="mb-1 text-xs text-muted-foreground">{group.attribute}</p>
