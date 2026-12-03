@@ -88,6 +88,21 @@ export const WHATS_NEW_MAX_ENTRIES = 30;
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    id: "2026-12-06-order-history",
+    date: "2026-12-06",
+    version: "4.213.0",
+    tag: "new",
+    title: {
+      en: "See everything that happened to an order",
+      bn: "অর্ডারে যা যা হয়েছে, সব এক জায়গায়",
+    },
+    body: {
+      en: "An open order's progress now lists what happened, newest first: confirmed, products or prices changed, payments, notes, the fraud check and the courier's steps, each with the time and who did it. The last 10 show first; Show all opens the rest. Older orders show the steps they already had.",
+      bn: "খোলা অর্ডারের অগ্রগতিতে এখন দেখায় কী কী হয়েছে, নতুনটা সবার উপরে: নিশ্চিত করা, পণ্য বা দাম বদল, পেমেন্ট, নোট, ফ্রড চেক আর কুরিয়ারের ধাপ, প্রতিটির সময় আর কে করেছে। প্রথমে শেষ ১০টি দেখায়; বাকিগুলো দেখতে 'সব দেখুন' চাপুন। পুরোনো অর্ডারে আগে থেকে রাখা ধাপগুলো দেখায়।",
+    },
+    href: "/orders",
+  },
+  {
     id: "2026-12-04-orders-on-your-phone",
     date: "2026-12-04",
     version: "4.212.2",
@@ -509,20 +524,5 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
       bn: "Paperbase সাপোর্ট যদি আপনার সাইন ইন করার ইমেইল বদলে দেয়, আমরা দুটো ঠিকানাতেই ইমেইল পাঠাই আর সব ডিভাইস থেকে আপনাকে সাইন আউট করে দিই। সেটিংস > সেশনে দোকানের মালিক এর কারণ দেখতে পান।",
     },
     href: "/settings?tab=sessions",
-  },
-  {
-    id: "2026-10-09-is-your-domain-secure",
-    date: "2026-10-09",
-    version: "4.190.0",
-    tag: "new",
-    title: {
-      en: "See if shoppers reach your domain securely",
-      bn: "ক্রেতারা আপনার ডোমেইনে নিরাপদে ঢুকছেন কিনা দেখুন",
-    },
-    body: {
-      en: "Settings, Domains now checks that shoppers reach your own domain securely, and says exactly what to change if not, for example in Cloudflare. After you change something, press Check again.",
-      bn: "সেটিংসের ডোমেইন অংশ এখন পরীক্ষা করে ক্রেতারা আপনার নিজের ডোমেইনে নিরাপদে ঢুকতে পারছেন কিনা, আর না পারলে ঠিক কী বদলাতে হবে তা বলে দেয়, যেমন Cloudflare-এ। কিছু বদলানোর পর “আবার পরীক্ষা করুন” চাপুন।",
-    },
-    href: "/settings?tab=domains",
   },
 ];
