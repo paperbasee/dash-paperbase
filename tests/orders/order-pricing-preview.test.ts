@@ -1,5 +1,5 @@
 /**
- * Totals preview on the New order page and the order editor. Without a delivery zone the
+ * Totals preview on the new order form and the order editor. Without a delivery zone the
  * API cannot price an order (Sentry API-PAPERBASE-65 was this request answering 500), so the
  * editors must not ask, and must show a hint instead of stale or zero totals.
  */
@@ -20,8 +20,9 @@ import {
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8");
-const NEW_ORDER_HOOK = read("src/app/[locale]/(dashboard)/orders/new/useNewOrder.ts");
-const NEW_ORDER_PAGE = read("src/app/[locale]/(dashboard)/orders/new/page.tsx");
+// The new order form: on the right of the Orders page since 2026-12-03 (its own page is gone).
+const NEW_ORDER_HOOK = read("src/app/[locale]/(dashboard)/orders/_components/new-order/useNewOrder.ts");
+const NEW_ORDER_PAGE = read("src/app/[locale]/(dashboard)/orders/_components/new-order/NewOrderForm.tsx");
 // The order editor: the open order on the Orders page since 2026-12-02 (the order's own page is gone).
 const EDIT_HOOK = read("src/app/[locale]/(dashboard)/orders/_components/order-view/useOrderEdit.ts");
 const EDIT_VIEW = read("src/app/[locale]/(dashboard)/orders/_components/order-view/OrderViewMain.tsx");

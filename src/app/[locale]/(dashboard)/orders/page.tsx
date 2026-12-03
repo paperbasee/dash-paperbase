@@ -5,7 +5,6 @@ import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { DeferredNavLink } from "@/components/navigation/DeferredNavLink";
 import { toLocaleDigits } from "@/lib/locale-digits";
 import { Pager } from "@/components/page/Pager";
 import { usePrefetchPage } from "@/hooks/usePrefetchPage";
@@ -37,6 +36,8 @@ import {
 } from "@/lib/orders/delivery-statuses";
 import { ORDER_FLAG_OPTIONS, formatOrderFlagLabel } from "@/lib/orders/order-flags";
 import type { OrderNote } from "@/lib/orders/order-note";
+import { ABANDONED_PARAM, ORDER_PARAM, withOrdersPanel } from "@/lib/orders/orders-panel";
+import { OPEN_NEW } from "@/lib/open-from-address";
 import type { Order, PaginatedResponse } from "@/types";
 import { useConfirm } from "@/context/ConfirmDialogContext";
 import { notify } from "@/notifications";
@@ -52,6 +53,7 @@ import { AutopilotStatusPill } from "./_components/AutopilotStatusPill";
 import type { FraudCheckApiOk, FraudRisk } from "./_components/types";
 import { OrderListCard } from "./_components/OrderListCard";
 import { OrderView, OrderViewEmpty, type OrderViewFraud } from "./_components/order-view/OrderView";
+import { NewOrderForm } from "./_components/new-order/NewOrderForm";
 import { useOrderActions } from "./_components/useOrderActions";
 import { useOrderFraudChecks } from "./_components/useOrderFraudChecks";
 import { useFeatures } from "@/hooks/useFeatures";
@@ -187,11 +189,15 @@ export default function OrdersPage() {
   const [bulkDispatching, setBulkDispatching] = useState(false);
   // The open order, in the web address so a refresh and the back button keep it (owner, 2026-12-02:
   // the split view). None opens until one is clicked (owner: "not always open a order"); the right
-  // side then says to pick one.
+  // side then says to pick one. `?order=new` is the new order form there instead (owner, 2026-12-03:
+  // Add order no longer opens its own page), `&abandoned=<id>` when it starts from an abandoned checkout.
   const searchParams = useSearchParams();
   const pathname = usePathname();
-  const openParam = searchParams.get("order");
-  // The open order has unsaved changes (an edit, or a note): leaving it asks first.
+  const openParam = searchParams.get(ORDER_PARAM);
+  const newOrderOpen = openParam === OPEN_NEW;
+  const abandonedParam = searchParams.get(ABANDONED_PARAM);
+  // The open order has unsaved changes (an edit, or a note), or the new order form has something
+  // typed: leaving it asks first.
   const [openUnsaved, setOpenUnsaved] = useState(false);
   const openRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -621,10 +627,7 @@ export default function OrdersPage() {
 
   const setOpenParam = useCallback(
     (publicId: string | null) => {
-      const params = new URLSearchParams(searchParams.toString());
-      if (publicId) params.set("order", publicId);
-      else params.delete("order");
-      const query = params.toString();
+      const query = withOrdersPanel(searchParams, publicId);
       router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
     },
     [pathname, router, searchParams]
@@ -666,6 +669,13 @@ export default function OrdersPage() {
     [confirm, openUnsaved, tView]
   );
 
+  /** Add order: the form takes the right side (asking first if the open order has unsaved changes). */
+  const openNewOrder = useCallback(async () => {
+    if (newOrderOpen || !(await mayLeaveOpen())) return;
+    setOpenParam(OPEN_NEW);
+    if (openRef.current) openRef.current.scrollTop = 0;
+  }, [newOrderOpen, mayLeaveOpen, setOpenParam]);
+
   // Up and down move to the page's previous and next order (not while typing, or with a pop-up open).
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -675,7 +685,7 @@ export default function OrdersPage() {
       if (target?.closest("input, textarea, select, [contenteditable=true], [role=dialog], [role=listbox], [role=menu]")) {
         return;
       }
-      if (fraudDialogOrder || openUnsaved || orders.length === 0) return;
+      if (fraudDialogOrder || openUnsaved || newOrderOpen || orders.length === 0) return;
       const at = orders.findIndex((o) => o.public_id === openParam);
       const next = orders[Math.max(0, Math.min(orders.length - 1, at + (event.key === "ArrowDown" ? 1 : -1)))];
       if (!next || next.public_id === openParam) return;
@@ -685,7 +695,12 @@ export default function OrdersPage() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [openUnsaved, fraudDialogOrder, openParam, openOrder, orders]);
+  }, [openUnsaved, fraudDialogOrder, newOrderOpen, openParam, openOrder, orders]);
+
+  // What the right side shows: the new order form (only to a member who may add orders, as the Add
+  // new menu and the search), an order, or nothing yet.
+  const showNewOrder = newOrderOpen && canEditOrders;
+  const shownOrderId = openParam && !newOrderOpen ? openParam : null;
 
   const fraudState = fraudDialogOrder ? fraudChecks.stateFor(fraudDialogOrder.public_id) : undefined;
   const fraudReady = fraudState?.kind === "ready" ? fraudState : null;
@@ -736,12 +751,15 @@ export default function OrdersPage() {
             </>
           )}
           <FilterToggle open={filtersOpen} active={filtersActive} onToggle={() => setFiltersOpen((v) => !v)} />
-          <DeferredNavLink
-            href="/orders/new"
-            className="rounded-card bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
-          >
-            {tPages("addOrder")}
-          </DeferredNavLink>
+          {canEditOrders ? (
+            <button
+              type="button"
+              onClick={() => void openNewOrder()}
+              className="rounded-card bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+            >
+              {tPages("addOrder")}
+            </button>
+          ) : null}
       </PageHeader>
 
       {filtersOpen ? (
@@ -983,15 +1001,28 @@ export default function OrdersPage() {
           aria-label={tNav("orders")}
           className={cn(
             "scrollbar-slim scrollbar-autohide min-w-0 md:min-h-0 md:overflow-y-auto md:rounded-card md:border md:border-card-border md:bg-muted/60 md:p-5 md:dark:bg-card/50 xl:p-6",
-            openParam ? "fixed inset-0 z-50 overflow-y-auto bg-background p-4 md:static md:z-auto" : "hidden md:block"
+            showNewOrder || shownOrderId
+              ? "fixed inset-0 z-50 overflow-y-auto bg-background p-4 md:static md:z-auto"
+              : "hidden md:block"
           )}
         >
-          {openParam ? (
+          {showNewOrder ? (
+            <NewOrderForm
+              // Another abandoned checkout starts the form again.
+              key={`new:${abandonedParam ?? ""}`}
+              abandonedId={abandonedParam}
+              onCreated={openOrder}
+              onDirtyChange={setOpenUnsaved}
+              onCancel={async () => {
+                if (await mayLeaveOpen()) setOpenParam(null);
+              }}
+            />
+          ) : shownOrderId ? (
             <OrderView
               // A new order starts with nothing being edited.
-              key={openParam}
-              publicId={openParam}
-              listOrder={orders.find((o) => o.public_id === openParam)}
+              key={shownOrderId}
+              publicId={shownOrderId}
+              listOrder={orders.find((o) => o.public_id === shownOrderId)}
               canEdit={canEditOrders}
               actions={actions}
               fraud={viewFraud}

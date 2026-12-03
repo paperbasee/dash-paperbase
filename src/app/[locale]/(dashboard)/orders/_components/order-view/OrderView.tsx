@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, PencilLine, ReceiptText, RefreshCcw, Truck, X } from "lucide-react";
+import { Loader2, PencilLine, ReceiptText, RefreshCcw, Truck } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import { OrderInvoiceButton } from "@/components/orders/OrderInvoiceButton";
@@ -16,6 +16,7 @@ import { ORDER_STATUS_BADGE } from "@/lib/orders/order-tones";
 import { cn } from "@/lib/utils";
 import type { Order } from "@/types";
 
+import { CloseButton } from "../CloseButton";
 import type { FraudKeyTrouble } from "../FraudBadge";
 import { OrderFlagSelect, OrderStatusSelect } from "../OrderStatusSelect";
 import type { FraudCheckState } from "../types";
@@ -302,20 +303,6 @@ export function OrderViewEmpty() {
       <p className="text-base font-medium text-foreground">{t("pickTitle")}</p>
       <p className="max-w-sm text-sm text-muted-foreground">{t("pickHint")}</p>
     </div>
-  );
-}
-
-function CloseButton({ label, onClose }: { label: string; onClose: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClose}
-      aria-label={label}
-      title={label}
-      className="inline-flex size-9 items-center justify-center rounded-ui text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-    >
-      <X className="size-5" aria-hidden />
-    </button>
   );
 }
 

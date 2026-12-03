@@ -3,9 +3,6 @@
 import { useCallback, useEffect, useState, useRef, useMemo, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
-import { useRouter } from "@/i18n/navigation";
-import { useDeferredNavigate } from "@/hooks/useDeferredNavigate";
 import { useShippingZonesQuery } from "@/hooks/useShippingZonesQuery";
 import { useOrderEditorVariants } from "@/hooks/useOrderEditorVariants";
 import api from "@/lib/api";
@@ -57,10 +54,19 @@ export interface OrderForm {
   shipping_method_public_id: string;
 }
 
-export function useNewOrder() {
+/**
+ * The new order form's state and save, on the right of the Orders page (owner, 2026-12-03: Add order
+ * opens there, not on its own page). `abandonedId` starts it from an abandoned checkout; `onCreated`
+ * gets the saved order's public id, so the page opens it.
+ */
+export function useNewOrder({
+  abandonedId,
+  onCreated,
+}: {
+  abandonedId: string | null;
+  onCreated: (publicId: string) => void;
+}) {
   const queryClient = useQueryClient();
-  const router = useRouter();
-  const navigate = useDeferredNavigate();
 
   const invalidateAfterOrderCreate = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: ordersListQueryKeyRoot });
@@ -72,7 +78,6 @@ export function useNewOrder() {
     void invalidateOrderEditorVariants(queryClient);
   }, [queryClient]);
   const t = useTranslations("pages");
-  const tCommon = useTranslations("common");
   const orderCreateSchema = useMemo(
     () =>
       buildOrderCreateSchema({
@@ -88,7 +93,9 @@ export function useNewOrder() {
     [t],
   );
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState(""); // kept for legacy callers; do not render inline
+  // The merchant typed, picked or added something: leaving then asks first. The default delivery
+  // area and an abandoned checkout's details are filled in for them, so they do not count.
+  const [touched, setTouched] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const [form, setForm] = useState<OrderForm>({
@@ -107,16 +114,15 @@ export function useNewOrder() {
 
   /**
    * Converting an abandoned checkout (owner, 2026-09-27): the merchant rang
-   * the shopper, who said yes. `?abandoned=<id>` starts this form from that
-   * row -- their details and their basket -- and its id goes with the order,
-   * so the API takes the row off the Abandoned list in the same save.
+   * the shopper, who said yes. `abandonedId` (the address's `&abandoned=`)
+   * starts this form from that row -- their details and their basket -- and
+   * its id goes with the order, so the API takes the row off the Abandoned
+   * list in the same save.
    */
-  const searchParams = useSearchParams();
-  const abandonedParam = searchParams.get("abandoned");
   const [fromAbandoned, setFromAbandoned] = useState<AbandonedCheckout | null>(null);
   useEffect(() => {
-    const id = Number(abandonedParam);
-    if (!abandonedParam || !Number.isInteger(id) || id <= 0) return;
+    const id = Number(abandonedId);
+    if (!abandonedId || !Number.isInteger(id) || id <= 0) return;
     let cancelled = false;
     api
       .get<AbandonedCheckout>(`admin/abandoned-checkouts/${id}/`)
@@ -138,7 +144,7 @@ export function useNewOrder() {
       cancelled = true;
     };
     // Once per address: the row is read when the form opens, not on every render.
-  }, [abandonedParam]);
+  }, [abandonedId]);
 
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Product[]>([]);
@@ -247,6 +253,7 @@ export function useNewOrder() {
   function addProduct(product: Product) {
     if (!product?.public_id) return;
     setFieldErrors({});
+    setTouched(true);
     // Adding the row adds its product to itemProductIds, which loads its variants.
     setItems((prev) => [
       ...prev,
@@ -274,6 +281,7 @@ export function useNewOrder() {
     value: OrderItemRow[K]
   ) {
     setFieldErrors({});
+    setTouched(true);
     setItems((prev) =>
       prev.map((item) => (item.key === key ? { ...item, [field]: value } : item))
     );
@@ -281,11 +289,13 @@ export function useNewOrder() {
 
   function removeItem(key: number) {
     setFieldErrors({});
+    setTouched(true);
     setItems((prev) => prev.filter((item) => item.key !== key));
   }
 
   function updateForm(patch: Partial<OrderForm>) {
     setFieldErrors({});
+    setTouched(true);
     setForm((prev) => ({ ...prev, ...patch }));
   }
 
@@ -359,7 +369,6 @@ export function useNewOrder() {
           ? { [`items.${firstMissingIndex}.variant_public_id`]: t("orderValidationVariantRequired") }
           : {}
       );
-      setError("");
       notify.validation(
         "orderNew",
         firstMissingIndex >= 0
@@ -373,16 +382,6 @@ export function useNewOrder() {
     if (!validation.success) {
       setFieldErrors(validation.errors);
       notify.validation("orderNew", validation.errors);
-      const hasItemErrors = Object.keys(validation.errors).some(
-        (k) => k === "items" || k.startsWith("items."),
-      );
-      if (hasItemErrors) {
-        setError("");
-        return;
-      }
-      const firstMessage =
-        Object.values(validation.errors)[0] ?? t("orderFormFixHighlightedFields");
-      setError(firstMessage);
       return;
     }
 
@@ -390,7 +389,6 @@ export function useNewOrder() {
 
     setFieldErrors({});
     setSaving(true);
-    setError("");
 
     try {
       const payload = {
@@ -409,24 +407,14 @@ export function useNewOrder() {
         })),
         ...(fromAbandoned ? { abandoned_checkout_id: fromAbandoned.id } : {}),
       };
-      await api.post("admin/orders/", payload);
+      const { data: created } = await api.post<{ public_id: string }>("admin/orders/", payload);
       invalidateAfterOrderCreate();
-      notify.success(t("toastDescOrderCreated"), {
-        title: t("toastTitleOrderCreated"),
-        action: {
-          label: tCommon("toastActionViewOrders"),
-          onClick: () => void navigate("/orders"),
-        },
-      });
-      void navigate("/orders");
+      notify.success(t("toastDescOrderCreated"), { title: t("toastTitleOrderCreated") });
+      onCreated(created.public_id);
     } catch (err: unknown) {
       const data =
         err && typeof err === "object" && "response" in err
           ? (err as { response?: { data?: Record<string, unknown> } }).response?.data
-          : undefined;
-      const backendDetail =
-        typeof data?.detail === "string"
-          ? data.detail
           : undefined;
       const backendFieldErrors: Record<string, string> = {};
       if (data && typeof data === "object") {
@@ -443,19 +431,11 @@ export function useNewOrder() {
         setFieldErrors(backendFieldErrors);
         notify.validation("orderNew", backendFieldErrors);
       }
-      if (backendDetail) {
-        setError(backendDetail);
-        notify.error(err, {
-          title: t("toastTitleOrderNotCreated"),
-          fallbackMessage: t("toastDescOrderNotCreated"),
-        });
-      } else {
-        setError(t("orderNewCreateFailed"));
-        notify.error(err, {
-          title: t("toastTitleOrderNotCreated"),
-          fallbackMessage: t("toastDescOrderNotCreated"),
-        });
-      }
+      // The API's own words (its `detail`) reach the toast through notify.error.
+      notify.error(err, {
+        title: t("toastTitleOrderNotCreated"),
+        fallbackMessage: t("toastDescOrderNotCreated"),
+      });
     } finally {
       setSaving(false);
     }
@@ -463,8 +443,8 @@ export function useNewOrder() {
 
   return {
     saving,
+    touched,
     fromAbandoned,
-    error,
     fieldErrors,
     form,
     updateForm,
@@ -486,7 +466,5 @@ export function useNewOrder() {
     updateItem,
     removeItem,
     handleSubmit,
-    router,
-    navigate,
   };
 }
