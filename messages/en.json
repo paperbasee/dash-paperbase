@@ -725,7 +725,6 @@
     "orderDetailSaving": "Saving…",
     "orderDetailEditOrder": "Edit order",
     "orderDetailTransactionIdLabel": "Transaction ID",
-    "orderDetailPaymentProviderLabel": "Paid with",
     "paymentProviderBkash": "bKash",
     "paymentProviderNagad": "Nagad",
     "orderDetailPayerNumberLabel": "Payer number",

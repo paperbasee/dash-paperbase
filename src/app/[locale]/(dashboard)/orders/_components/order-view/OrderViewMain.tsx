@@ -8,12 +8,15 @@ import { OrderLineProductCard } from "@/components/orders/order-line-product-car
 import { OrderNoteForm, useOrderNoteDraft } from "@/components/orders/order-note";
 import { OrderPreviewLineItem } from "@/components/orders/order-preview/OrderPreviewLineItem";
 import { ProductSearchBar } from "@/components/orders/product-search-bar";
+import { WalletLogo } from "@/components/payments/WalletLogo";
 import { Select } from "@/components/ui/select";
 import { useBranding } from "@/context/BrandingContext";
 import { toLocaleDigits } from "@/lib/locale-digits";
 import { numberTextClass } from "@/lib/number-font";
 import type { OrderNote } from "@/lib/orders/order-note";
-import { formatOrderPaymentStatusLabel } from "@/lib/orders/payment-statuses";
+import { PAYMENT_STATUS_BADGE } from "@/lib/orders/order-tones";
+import { formatOrderPaymentStatusLabel, formatPaymentProviderLabel } from "@/lib/orders/payment-statuses";
+import { WALLET_TONE, walletOf } from "@/lib/payment-numbers";
 import { cn } from "@/lib/utils";
 import type { Order } from "@/types";
 
@@ -83,11 +86,25 @@ export function OrderViewMain({
   const count = items?.length ?? order.items_count;
   const discount = Number(order.discount_total || 0);
   const shipping = Number(order.shipping_cost || 0);
-  const paidBy = (order.payment_provider || "").trim();
+  const wallet = walletOf(order.payment_provider);
   const reference = (order.transaction_id || "").trim();
   const payment = (order.payment_status || "none").toLowerCase();
   const note = order.merchant_note ?? "";
   const editing = edit.editing;
+  const referenceRows = (
+    <>
+      {reference ? (
+        <MoneyRow label={tPages("orderDetailTransactionIdLabel")}>
+          <span className="break-all font-mono text-xs">{reference}</span>
+        </MoneyRow>
+      ) : null}
+      {order.payer_number ? (
+        <MoneyRow label={tPages("orderDetailPayerNumberLabel")}>
+          <span className={numClass}>{order.payer_number}</span>
+        </MoneyRow>
+      ) : null}
+    </>
+  );
   const method = order.shipping_method_public_id
     ? edit.methods.find((one) => one.public_id === order.shipping_method_public_id)?.name
     : null;
@@ -260,22 +277,31 @@ export function OrderViewMain({
             ) : null}
           </div>
         ) : null}
-        {paidBy || reference || payment !== "none" ? (
+        {wallet ? (
+          // A bKash or Nagad payment in the wallet's own colour, its logo naming it (owner, 2026-12-03).
+          <div data-wallet={wallet} className={cn("mt-3 rounded-card border p-3 text-sm", WALLET_TONE[wallet].panel)}>
+            <div className="flex items-center justify-between gap-3">
+              <WalletLogo
+                wallet={wallet}
+                width={wallet === "bkash" ? 238 : 223}
+                height={100}
+                className="h-5"
+                label={formatPaymentProviderLabel(wallet, (key) => tPages(key))}
+              />
+              {PAYMENT_STATUS_BADGE[payment] ? (
+                <span className={cn("inline-flex rounded-ui px-2 py-0.5 text-xs font-medium", PAYMENT_STATUS_BADGE[payment])}>
+                  {formatOrderPaymentStatusLabel(payment, (key) => tPages(key))}
+                </span>
+              ) : null}
+            </div>
+            {reference || order.payer_number ? <dl className="mt-2 space-y-1.5">{referenceRows}</dl> : null}
+          </div>
+        ) : reference || payment !== "none" ? (
           <dl className="mt-3 space-y-1.5 rounded-card bg-muted/60 p-3 text-sm">
             <MoneyRow label={tPages("filtersPaymentStatus")}>
               {formatOrderPaymentStatusLabel(order.payment_status, (key) => tPages(key))}
             </MoneyRow>
-            {paidBy ? <MoneyRow label={tPages("orderDetailPaymentProviderLabel")}>{paidBy}</MoneyRow> : null}
-            {reference ? (
-              <MoneyRow label={tPages("orderDetailTransactionIdLabel")}>
-                <span className="break-all font-mono text-xs">{reference}</span>
-              </MoneyRow>
-            ) : null}
-            {order.payer_number ? (
-              <MoneyRow label={tPages("orderDetailPayerNumberLabel")}>
-                <span className={numClass}>{order.payer_number}</span>
-              </MoneyRow>
-            ) : null}
+            {referenceRows}
           </dl>
         ) : (
           <p className="mt-3 flex items-center gap-2.5 rounded-card bg-muted/60 p-3 text-sm text-foreground">

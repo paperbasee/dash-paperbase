@@ -14,6 +14,16 @@ export const ORDER_STATUS_BADGE: Record<string, string> = {
   payment_submitted: "bg-sky-50 text-sky-950 dark:bg-sky-500/20 dark:text-sky-200",
 };
 
+/**
+ * A bKash or Nagad payment's status, as a chip on the open order (owner, 2026-12-03): sent is the merchant's turn, sky
+ * like `payment_submitted` above; verified green like `confirmed`; failed rose like `cancelled`. None has no chip.
+ */
+export const PAYMENT_STATUS_BADGE: Record<string, string> = {
+  submitted: "bg-sky-50 text-sky-950 dark:bg-sky-500/20 dark:text-sky-200",
+  verified: "bg-emerald-50 text-emerald-950 dark:bg-emerald-500/20 dark:text-emerald-200",
+  failed: "bg-rose-50 text-rose-950 dark:bg-rose-500/20 dark:text-rose-200",
+};
+
 /** The same colours on the open order's status picker (`Select` draws a `data-slot="select"`). */
 export const ORDER_STATUS_SELECT: Record<string, string> = {
   confirmed:

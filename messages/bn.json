@@ -725,7 +725,6 @@
     "orderDetailSaving": "সংরক্ষণ হচ্ছে…",
     "orderDetailEditOrder": "অর্ডার সম্পাদনা",
     "orderDetailTransactionIdLabel": "ট্রানজ্যাকশন আইডি",
-    "orderDetailPaymentProviderLabel": "পেমেন্ট মাধ্যম",
     "paymentProviderBkash": "বিকাশ",
     "paymentProviderNagad": "নগদ",
     "orderDetailPayerNumberLabel": "প্রদানকারীর নম্বর",

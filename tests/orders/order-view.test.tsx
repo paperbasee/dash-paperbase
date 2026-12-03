@@ -230,6 +230,66 @@ describe("the open order's cards", () => {
   });
 });
 
+describe("the payment on the open order (owner, 2026-12-03: in the wallet's own colour)", () => {
+  const paid = (fields: Partial<Order>) =>
+    order({ status: "confirmed", payment_provider: "bkash", transaction_id: "TESTTRX", payer_number: "01884957605", ...fields });
+  const chip = (html: string, tone: string, label: string) =>
+    new RegExp(`class="[^"]*${tone}[^"]*">${label}<`).test(html);
+
+  test("bKash, verified: its colour, its logo and a green Verified; no Paid with row", () => {
+    const html = view({ whole: paid({ payment_status: "verified" }) });
+    expect(html).toContain('data-wallet="bkash"');
+    expect(html).toContain('alt="bKash"');
+    expect(chip(html, "bg-emerald-50", en.pages.orderPaymentStatusVerified)).toBe(true);
+    expect(html).toContain("TESTTRX");
+    expect(html).toContain("01884957605");
+    expect(html).not.toContain("Paid with");
+  });
+
+  test("Nagad, submitted: its colour and logo, Submitted in the list's sky blue", () => {
+    const html = view({ whole: paid({ payment_provider: "nagad", payment_status: "submitted" }) });
+    expect(html).toContain('data-wallet="nagad"');
+    expect(html).toContain('alt="Nagad"');
+    expect(chip(html, "bg-sky-50", en.pages.orderPaymentStatusSubmitted)).toBe(true);
+  });
+
+  test("failed: a red Failed, the wallet's colour kept", () => {
+    const html = view({ whole: paid({ payment_status: "failed" }) });
+    expect(html).toContain('data-wallet="bkash"');
+    expect(chip(html, "bg-rose-50", en.pages.orderPaymentStatusFailed)).toBe(true);
+  });
+
+  test("the wallet in another case is still known", () => {
+    expect(view({ whole: paid({ payment_provider: "bKash", payment_status: "verified" }) })).toContain('data-wallet="bkash"');
+  });
+
+  test("no reference, no payer, no status: the logo alone, no empty rows or chip", () => {
+    const html = view({ whole: paid({ payment_status: "none", transaction_id: "", payer_number: "" }) });
+    expect(html).toContain('data-wallet="bkash"');
+    expect(html).not.toContain(`>${en.pages.orderDetailTransactionIdLabel}<`);
+    expect(html).not.toContain(`>${en.pages.orderDetailPayerNumberLabel}<`);
+    expect(html).not.toContain(`>${en.pages.orderPaymentStatusNone}<`);
+  });
+
+  test("a payment that never said which wallet keeps the grey box and its Payment row", () => {
+    const html = view({ whole: paid({ payment_provider: "", payment_status: "submitted", transaction_id: "X1" }) });
+    expect(html).not.toContain("data-wallet");
+    expect(html).toContain(`>${en.pages.filtersPaymentStatus}<`);
+    expect(html).toContain("X1");
+  });
+
+  test("cash on delivery is unchanged", () => {
+    const html = view({ whole: order() });
+    expect(html).not.toContain("data-wallet");
+    expect(html).toContain(en.orderView.cashOnDelivery);
+  });
+
+  test("reads in Bangla", () => {
+    const html = view({ whole: paid({ payment_status: "verified" }) }, "bn");
+    expect(chip(html, "bg-emerald-50", bn.pages.orderPaymentStatusVerified)).toBe(true);
+  });
+});
+
 describe("no order open", () => {
   test("the right side says to pick one, in both languages", () => {
     const say = (locale: "en" | "bn") =>
