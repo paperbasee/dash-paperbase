@@ -90,15 +90,15 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
     id: "2026-12-06-returning-shoppers-in-abandoned-checkouts",
     date: "2026-12-06",
-    version: "4.217.1",
+    version: "4.217.2",
     tag: "fixed",
     title: {
-      en: "Returning shoppers show in Abandoned checkouts again",
-      bn: "ফিরে আসা ক্রেতারা আবার অসমাপ্ত চেকআউটে দেখাবে",
+      en: "Returning shoppers and thana in Abandoned checkouts",
+      bn: "অসমাপ্ত চেকআউটে ফিরে আসা ক্রেতা আর থানা",
     },
     body: {
-      en: "After you turned an abandoned checkout into an order, that shopper's next unfinished checkout did not show in your list. Now it does. Their cart is also emptied when you make the order, so they do not order the same things twice.",
-      bn: "অসমাপ্ত চেকআউটকে অর্ডারে রূপান্তর করার পর সেই ক্রেতার পরের অসমাপ্ত চেকআউট তালিকায় আসত না। এখন আসে। আপনি অর্ডারটি তৈরি করলে তাঁর কার্টও খালি হয়ে যায়, তাই একই জিনিস দুবার অর্ডার হয় না।",
+      en: "After you turned an abandoned checkout into an order, that shopper's next unfinished checkout did not show in your list. Now it does, and their cart is emptied when you make the order, so they do not order the same things twice. The thana they typed is now filled in for you too.",
+      bn: "অসমাপ্ত চেকআউটকে অর্ডারে রূপান্তর করার পর সেই ক্রেতার পরের অসমাপ্ত চেকআউট তালিকায় আসত না। এখন আসে, আর আপনি অর্ডারটি তৈরি করলে তাঁর কার্ট খালি হয়ে যায়, তাই একই জিনিস দুবার অর্ডার হয় না। তাঁর লেখা থানাও এখন নিজে থেকেই বসে যায়।",
     },
     href: "/orders/abandoned",
   },
