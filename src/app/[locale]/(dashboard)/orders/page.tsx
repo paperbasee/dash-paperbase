@@ -269,6 +269,15 @@ export default function OrdersPage() {
     [queryClient, listParams]
   );
 
+  /**
+   * Asks for the open order again after a change whose answer is not the whole order (its note, a fraud check):
+   * the order's timeline has a new line (api 1.227.0, `activity`).
+   */
+  const refreshOrder = useCallback(
+    (publicId: string) => void queryClient.invalidateQueries({ queryKey: orderDetailQueryKey(publicId) }),
+    [queryClient]
+  );
+
   /** The server's answer for one order (a whole order), written over what the page held. */
   const patchOrder = useCallback(
     (fresh: Order) => updateOrder(fresh.public_id, (old) => ({ ...old, ...fresh })),
@@ -578,17 +587,19 @@ export default function OrdersPage() {
     (orders.length > 0 && selectedIds.size === orders.length);
   const someSelected = globalSelectActive || selectedIds.size > 0;
 
-  // A check's colour reaches the order's card and the open order at once.
+  // A check's colour reaches the order's card and the open order at once; its timeline line comes with the order.
   const onFraudChecked = useCallback(
-    (publicId: string, risk: FraudRisk, hasReport: boolean) =>
+    (publicId: string, risk: FraudRisk, hasReport: boolean) => {
       updateOrder(publicId, (o) => ({
         ...o,
         fraud_risk: risk.level,
         fraud_success_ratio: risk.success_ratio,
         fraud_total_parcels: risk.total_parcels,
         fraud_report: o.fraud_report || hasReport,
-      })),
-    [updateOrder]
+      }));
+      refreshOrder(publicId);
+    },
+    [updateOrder, refreshOrder]
   );
   const fraudChecks = useOrderFraudChecks({ canCheck: canRunFraudCheck, onChecked: onFraudChecked });
   // The order whose fraud check pop-up is open (today's pop-up, opened from the order's card).
@@ -986,6 +997,7 @@ export default function OrdersPage() {
               fraud={viewFraud}
               onNoteSaved={(publicId: string, note: OrderNote) => {
                 updateOrder(publicId, (o) => ({ ...o, ...note }));
+                refreshOrder(publicId);
                 actions.invalidate();
               }}
               onSaved={(fresh: Order) => {
