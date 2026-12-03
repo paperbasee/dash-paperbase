@@ -146,6 +146,20 @@ describe("where an owner goes after signing in", () => {
     expect(resolvePostAuthPath({ ...base, active_store_public_id: null, store: null })).toBe("/onboarding");
   });
 
+  test("no shop, and an invite waiting: the invite, never setup", () => {
+    // Owner, 2026-12-04: "an invited person is joining an existing shop".
+    const invited = { ...base, active_store_public_id: null, store: null, waiting_invite: "ivt_1" };
+    expect(resolvePostAuthPath(invited)).toBe("/team/invite?invite=ivt_1");
+    expect(read("src/app/[locale]/(dashboard)/DashboardLayoutClient.tsx")).toContain("router.replace(postAuthPath);");
+  });
+
+  test("a sign-in finished in another browser starts again there, by itself", () => {
+    // The sign-up email's link opened on a phone: Accounts signed them in, and this browser holds
+    // no trip to finish.
+    const page = read("src/app/[locale]/(auth)/auth/callback/page.tsx");
+    expect(page).toContain('if (result.failure === "lost") router.replace("/login");');
+  });
+
   test("a shop setup made and never finished: back to setup", () => {
     const me = { ...base, store: { public_id: "str_1", name: "Rupkotha", role: "Owner", setup_finished: false } };
     expect(resolvePostAuthPath(me)).toBe("/onboarding");

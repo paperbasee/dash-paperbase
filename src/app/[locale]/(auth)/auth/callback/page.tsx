@@ -13,8 +13,8 @@ import { pathAfterSignIn, resolvePostAuthRoute } from "@/lib/subscription-access
 /**
  * Where Accounts sends people back after signing in or up (`<DASHBOARD_URL>/auth/callback`, the
  * address registered for the dashboard): the one-time code is traded for the pass (lib/accounts/
- * sign-in), and the dashboard opens where they were going -- or, with nowhere asked, setup for a
- * new person and the dashboard for everyone else.
+ * sign-in), and the dashboard opens where they were going -- or, with nowhere asked, the
+ * invite waiting for them, setup for a new person, and the dashboard for everyone else.
  */
 export default function SignInCallbackPage() {
   const t = useTranslations("auth.callback");
@@ -32,7 +32,10 @@ export default function SignInCallbackPage() {
       // The code is spent either way: it leaves the address bar.
       window.history.replaceState(null, "", window.location.pathname);
       if (!result.ok) {
-        setFailure(result.failure);
+        // Not a trip of this browser's: the email's link was opened on another phone, say, where
+        // Accounts has just signed them in. Its own trip starts, and finds that sign-in.
+        if (result.failure === "lost") router.replace("/login");
+        else setFailure(result.failure);
         return;
       }
       completeSignIn(result.pass);

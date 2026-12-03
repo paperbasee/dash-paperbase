@@ -5,7 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  PENDING_KEY,
+  TRIP_KEY,
   authorizeUrl,
   challengeFor,
   finishSignIn,
@@ -23,6 +23,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
+
+/** The trip kept for its return, by its `state`. */
+const kept = (out: URL) => JSON.parse(localStorage.getItem(`${TRIP_KEY}${out.searchParams.get("state")}`)!);
 
 /** Out to Accounts and back: the query Accounts returns with, for the trip just started. */
 async function aTrip(extra = {}) {
@@ -54,10 +57,10 @@ describe("the trip out", () => {
       scope: "openid profile email phone",
       code_challenge_method: "S256",
     });
-    // The verifier stays in this tab; only its challenge travels.
-    const pending = JSON.parse(sessionStorage.getItem(PENDING_KEY)!);
-    expect(query.code_challenge).toBe(await challengeFor(pending.verifier));
-    expect([query.state, query.nonce]).toEqual([pending.state, pending.nonce]);
+    // The verifier stays in this browser; only its challenge travels.
+    const trip = kept(out);
+    expect(query.code_challenge).toBe(await challengeFor(trip.verifier));
+    expect(query.nonce).toBe(trip.nonce);
     expect(query).not.toHaveProperty("prompt");
   });
 
@@ -74,14 +77,30 @@ describe("the trip out", () => {
     expect(start.searchParams.get("ticket")).toBe("tkt_1");
     const next = start.searchParams.get("next")!;
     expect(next.startsWith("/authorize?")).toBe(true);
-    expect(new URLSearchParams(next.split("?")[1]).get("state")).toBe(JSON.parse(sessionStorage.getItem(PENDING_KEY)!).state);
+    expect(kept(new URL(next, ACCOUNTS))).toBeTruthy();
+  });
+
+  it("tells Accounts of a person joining a shop's team, and never the invite's token", async () => {
+    const { out } = await aTrip({ prompt: "create", next: "/team/invite?token=raw-token" });
+    expect(out.searchParams.get("joining")).toBe("team");
+    expect(out.toString()).not.toContain("raw-token");
+    expect((await aTrip({ next: "/orders" })).out.searchParams.has("joining")).toBe(false);
+  });
+
+  it("forgets the trips nobody came back from", async () => {
+    const { out: old } = await aTrip();
+    vi.useFakeTimers({ now: Date.now() + 31 * 60 * 1000, toFake: ["Date"] });
+    const { out: young } = await aTrip();
+    vi.useRealTimers();
+    expect(kept(old)).toBeNull();
+    expect(kept(young)).toBeTruthy();
   });
 });
 
 describe("the way back", () => {
   it("trades the code, with the verifier, for the pass", async () => {
-    const { back } = await aTrip({ next: "/orders" });
-    const { verifier, nonce } = JSON.parse(sessionStorage.getItem(PENDING_KEY)!);
+    const { out, back } = await aTrip({ next: "/orders" });
+    const { verifier, nonce } = kept(out);
     const pass = aPass();
     const fetch = accountsGives({ access_token: pass, id_token: idToken(nonce) });
     expect(await finishSignIn(back)).toEqual({ ok: true, pass, next: "/orders" });
@@ -97,9 +116,19 @@ describe("the way back", () => {
     });
   });
 
-  it("is this tab's trip only, and once", async () => {
-    const { back } = await aTrip();
-    const { nonce } = JSON.parse(sessionStorage.getItem(PENDING_KEY)!);
+  it("is each trip's own, whichever tab comes back first", async () => {
+    // "Check your email" waits in one tab; the email's link opens another (owner, 2026-12-04).
+    const invited = await aTrip({ next: "/team/invite?token=t" });
+    const other = await aTrip({ next: "/orders" });
+    for (const [trip, next] of [[invited, "/team/invite?token=t"], [other, "/orders"]] as const) {
+      accountsGives({ access_token: aPass(), id_token: idToken(kept(trip.out).nonce) });
+      expect(await finishSignIn(trip.back)).toMatchObject({ ok: true, next });
+    }
+  });
+
+  it("is this browser's trip only, and once", async () => {
+    const { out, back } = await aTrip();
+    const { nonce } = kept(out);
     accountsGives({ access_token: aPass(), id_token: idToken(nonce) });
     expect((await finishSignIn(back)).ok).toBe(true);
     expect(await finishSignIn(back)).toEqual({ ok: false, failure: "lost" });

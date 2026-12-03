@@ -80,6 +80,8 @@ export interface MeForRouting {
     /** Owners only: what setup's first step saved, so setup can pick up where it stopped. */
     store_type?: string;
   } | null;
+  /** With no shop: the ID of the team invite waiting for this person's email, if any. */
+  waiting_invite?: string | null;
 }
 
 /** An owner whose shop was made by setup, and who has not finished it yet. */
@@ -111,14 +113,15 @@ export async function fetchMeForRouting(): Promise<MeForRouting> {
   return ensureMeProfile();
 }
 
-export type PostAuthPath = "/" | "/onboarding";
+export type PostAuthPath = "/" | "/onboarding" | `/team/invite?invite=${string}`;
 
 /**
- * Where to send the user after login / 2FA, using server truth from auth/me/: setup for a user
- * with no shop, or an owner who has not finished setting theirs up; the dashboard otherwise.
+ * Where to send the user after login / 2FA, using server truth from auth/me/: the invite waiting for
+ * a user with no shop (they join that shop, and are never asked to make one), setup for any other, or an owner who has not finished setting theirs up; the dashboard otherwise.
  * Subscription status does not gate routing; inactive plans are surfaced in-dashboard only.
  */
 export function resolvePostAuthPath(me: MeForRouting): PostAuthPath {
+  if (me.waiting_invite) return `/team/invite?invite=${encodeURIComponent(me.waiting_invite)}`;
   return needsSetup(me) ? "/onboarding" : "/";
 }
 

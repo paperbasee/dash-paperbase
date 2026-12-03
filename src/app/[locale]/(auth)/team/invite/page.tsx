@@ -78,13 +78,18 @@ function Screen({
  * create their Paperbase account at Accounts (its sign-up asks their name, then a passkey) and come
  * back here signed in to join -- or, when the invite is over or meant for another account, a
  * screen that says so (lib/team/invite-page.ts).
+ *
+ * Someone who signed in without the email's link is brought here by the invite's ID instead
+ * (lib/subscription-access): it is the signed-in person's own, waiting for their confirmed email.
  */
 export default function TeamInvitePage() {
   const t = useTranslations("teamInvite");
   const tAuth = useTranslations("auth");
   const tTeam = useTranslations("settings.team");
   const locale = useLocale();
-  const token = useSearchParams().get("token") ?? "";
+  const searchParams = useSearchParams();
+  const token = searchParams.get("token") ?? "";
+  const waiting = searchParams.get("invite") ?? "";
 
   const [phase, setPhase] = useState<Phase>("loading");
   const [preview, setPreview] = useState<InvitePreview | null>(null);
@@ -95,15 +100,17 @@ export default function TeamInvitePage() {
   const invitePath = `/team/invite?token=${encodeURIComponent(token)}`;
   const signInHref = withNext("/login", invitePath);
   const signUpHref = withNext("/signup", invitePath);
+  // An invite's ID opens only its own person's: another account starts from signing in.
+  const signedOutPath = token ? invitePath : "/login";
 
   /** Ask the API what the invite is now; the page shows that. */
   const load = useCallback(async (): Promise<InvitePreview | null> => {
-    if (!token) {
+    if (!token && !waiting) {
       setPhase("broken");
       return null;
     }
     try {
-      const { data } = await api.post<unknown>("team/invites/preview/", { token });
+      const { data } = await api.post<unknown>("team/invites/preview/", token ? { token } : { invite: waiting });
       const read = parseInvitePreview(data);
       setPreview(read);
       setPhase(read ? "ready" : "broken");
@@ -112,7 +119,7 @@ export default function TeamInvitePage() {
       setPhase(isApiHttpError(err) && (err.status === 404 || err.status === 400) ? "broken" : "unreachable");
       return null;
     }
-  }, [token]);
+  }, [token, waiting]);
 
   useEffect(() => {
     void load();
@@ -122,7 +129,10 @@ export default function TeamInvitePage() {
     setBusy(true);
     setError("");
     try {
-      const { data } = await api.post<{ store: { public_id: string } }>("team/invites/accept/", { token });
+      const { data } = await api.post<{ store: { public_id: string } }>(
+        "team/invites/accept/",
+        token ? { token } : { invite: waiting },
+      );
       // Passes carry no shop: the dashboard opens in the shop just joined by naming it.
       const person = heldClaims()?.sub;
       if (person) chooseShop(person, data.store.public_id);
@@ -208,7 +218,7 @@ export default function TeamInvitePage() {
     </Button>
   );
   const signOutHere = (
-    <Button type="button" className="h-11 w-full" onClick={() => void signOut(invitePath)}>
+    <Button type="button" className="h-11 w-full" onClick={() => void signOut(signedOutPath)}>
       {t("signOutContinue")}
     </Button>
   );
@@ -328,10 +338,19 @@ export default function TeamInvitePage() {
           </Button>
           <p className="mt-3 text-center text-xs text-muted-foreground">
             {t("signedInAs", { email: preview.viewer?.email ?? "" })} ·{" "}
-            <button type="button" onClick={() => void signOut(invitePath)} className={LINK}>
+            <button type="button" onClick={() => void signOut(signedOutPath)} className={LINK}>
               {t("notYou")}
             </button>
           </p>
+          {/* Brought here instead of setup: an invite they don't want never stands in their way. */}
+          {token ? null : (
+            <p className="mt-2 text-center text-xs text-muted-foreground">
+              {t("notJoining")}{" "}
+              <Link href="/onboarding" className={LINK}>
+                {t("openOwnShop")}
+              </Link>
+            </p>
+          )}
         </div>
       ) : (
         <div className="space-y-5">

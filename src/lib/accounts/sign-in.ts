@@ -3,8 +3,8 @@
  * guidelines/accounts-plan.md, section 7): the dashboard sends the browser to Accounts'
  * `/authorize`, Accounts signs the person in (or sees they already are) and sends them back to
  * `/auth/callback` with a one-time code, and this page trades the code at `/token` for the entry
- * pass. Only this tab can trade it: it alone holds the PKCE verifier, kept in this tab's session
- * storage for the trip.
+ * pass. Only this browser can trade it: it alone holds the PKCE verifier, kept for the trip where
+ * every tab can read it, since the sign-in email's link finishes the trip in a new tab.
  *
  * Sign-up is the same trip with `prompt=create`; a support visit starts it at Accounts'
  * `/support/start` with the admin's ticket.
@@ -12,13 +12,12 @@
 
 import { CLIENT_ID, SCOPES, accountsUrl, callbackUrl } from "./config";
 
-/** The trip in progress, in this tab only. */
-export const PENDING_KEY = "paperbase_sign_in_pending";
+/** Each trip in progress is kept under this and its own `state`. */
+export const TRIP_KEY = "paperbase_sign_in:";
 /** A trip older than this is not finished: the code would have run out anyway. */
-const PENDING_MAX_AGE_MS = 30 * 60 * 1000;
+const TRIP_MAX_AGE_MS = 30 * 60 * 1000;
 
-interface Pending {
-  state: string;
+interface Trip {
   verifier: string;
   nonce: string;
   /** Where in the dashboard to go after: a safe, locale-free path, or "". */
@@ -54,31 +53,53 @@ export async function challengeFor(verifier: string): Promise<string> {
   return base64Url(new Uint8Array(digest));
 }
 
+function readTrip(key: string): Trip | null {
+  try {
+    const trip = JSON.parse(localStorage.getItem(key) ?? "null") as Trip | null;
+    return trip && Date.now() - trip.startedAt <= TRIP_MAX_AGE_MS ? trip : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The trips nobody came back from. */
+function forgetOldTrips(): void {
+  const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i));
+  for (const key of keys) if (key?.startsWith(TRIP_KEY) && !readTrip(key)) localStorage.removeItem(key);
+}
+
+/** Accounts' `joining`, for someone on their way to a team invite: its pages then speak of the team, not of opening a shop. */
+const joinsATeam = (next: string | null | undefined) => Boolean(next?.startsWith("/team/invite"));
+
 /**
  * The address of Accounts' `/authorize` for this trip, with the trip kept for its return. Extra
- * parameters Accounts' pages read from it: `ended` (why the last sign-in ended) and `ui_locales`.
+ * parameters Accounts' pages read from it: `ended` (why the last sign-in ended), `joining` and
+ * `ui_locales`. Where the person is going (`next`) stays in this browser: a team invite's token is
+ * in it.
  */
 export async function authorizeUrl(request: SignInRequest = {}): Promise<string> {
-  const pending: Pending = {
-    state: randomValue(),
+  forgetOldTrips();
+  const state = randomValue();
+  const trip: Trip = {
     verifier: randomValue(),
     nonce: randomValue(),
     next: request.next ?? "",
     startedAt: Date.now(),
   };
-  sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending));
+  localStorage.setItem(`${TRIP_KEY}${state}`, JSON.stringify(trip));
   const params = new URLSearchParams({
     client_id: CLIENT_ID,
     response_type: "code",
     redirect_uri: callbackUrl(),
     scope: SCOPES,
-    state: pending.state,
-    nonce: pending.nonce,
-    code_challenge: await challengeFor(pending.verifier),
+    state,
+    nonce: trip.nonce,
+    code_challenge: await challengeFor(trip.verifier),
     code_challenge_method: "S256",
   });
   if (request.prompt) params.set("prompt", request.prompt);
   if (request.ended) params.set("ended", request.ended);
+  if (joinsATeam(request.next)) params.set("joining", "team");
   if (request.locale) params.set("ui_locales", request.locale);
   return `${accountsUrl()}/authorize?${params.toString()}`;
 }
@@ -95,7 +116,7 @@ export async function supportVisitUrl(ticket: string, locale?: string): Promise<
 
 /** Why a return from Accounts did not sign anyone in. */
 export type SignInFailure =
-  /** No trip of this tab's, a stale one, or a state that does not match: start again. */
+  /** No trip of this browser's, or a stale one: start again. */
   | "lost"
   /** Accounts said no (a code used or run out, `login_required`, ...): start again. */
   | "refused"
@@ -104,17 +125,12 @@ export type SignInFailure =
 
 export type SignInResult = { ok: true; pass: string; next: string } | { ok: false; failure: SignInFailure };
 
-function takePending(): Pending | null {
-  const raw = sessionStorage.getItem(PENDING_KEY);
-  sessionStorage.removeItem(PENDING_KEY);
-  if (!raw) return null;
-  try {
-    const pending = JSON.parse(raw) as Pending;
-    if (Date.now() - pending.startedAt > PENDING_MAX_AGE_MS) return null;
-    return pending;
-  } catch {
-    return null;
-  }
+/** The trip Accounts returned from, once. */
+function takeTrip(state: string | null): Trip | null {
+  const key = `${TRIP_KEY}${state}`;
+  const trip = readTrip(key);
+  localStorage.removeItem(key);
+  return trip;
 }
 
 /** The ID token's claims, read (not checked): it came straight from Accounts over TLS. */
@@ -143,8 +159,8 @@ export function idTokenFits(idToken: unknown, nonce: string, issuer: string = ac
 
 /** Back from Accounts (`/auth/callback?code=...&state=...`): the code traded for the pass. */
 export async function finishSignIn(query: URLSearchParams): Promise<SignInResult> {
-  const pending = takePending();
-  if (!pending || query.get("state") !== pending.state) return { ok: false, failure: "lost" };
+  const trip = takeTrip(query.get("state"));
+  if (!trip) return { ok: false, failure: "lost" };
   const code = query.get("code");
   if (!code || query.get("error")) return { ok: false, failure: "refused" };
 
@@ -158,7 +174,7 @@ export async function finishSignIn(query: URLSearchParams): Promise<SignInResult
         code,
         redirect_uri: callbackUrl(),
         client_id: CLIENT_ID,
-        code_verifier: pending.verifier,
+        code_verifier: trip.verifier,
       }),
     });
   } catch {
@@ -166,8 +182,8 @@ export async function finishSignIn(query: URLSearchParams): Promise<SignInResult
   }
   if (answer.status >= 500) return { ok: false, failure: "unreachable" };
   const body = (await answer.json().catch(() => null)) as { access_token?: unknown; id_token?: unknown } | null;
-  if (!answer.ok || typeof body?.access_token !== "string" || !idTokenFits(body.id_token, pending.nonce)) {
+  if (!answer.ok || typeof body?.access_token !== "string" || !idTokenFits(body.id_token, trip.nonce)) {
     return { ok: false, failure: "refused" };
   }
-  return { ok: true, pass: body.access_token, next: pending.next };
+  return { ok: true, pass: body.access_token, next: trip.next };
 }

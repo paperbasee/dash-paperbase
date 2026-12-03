@@ -32,7 +32,7 @@ import {
   shouldOfferInitialPlanSelection,
 } from "@/lib/plans-onboarding";
 import { formatBillingMoment } from "@/lib/billing";
-import { needsSetup } from "@/lib/subscription-access";
+import { needsSetup, resolvePostAuthPath } from "@/lib/subscription-access";
 import { resolveSubscriptionUIStateFromMe } from "@/lib/subscription-ui-state";
 import SubscriptionAccessBlock from "@/components/auth/SubscriptionAccessBlock";
 import PaymentSubmittedAwaitingBanner from "@/components/auth/PaymentSubmittedAwaitingBanner";
@@ -124,7 +124,8 @@ export default function DashboardLayoutClient({
   const meReady = meProfileStatus === "ready";
   // Setup is for someone with no shop, or an owner who left it before the last step (setup makes
   // the shop half-way through, 2026-09-28): on any page they go back to it before anything asks
-  // for the shop. The same rule as the sign-in's (resolvePostAuthPath), so the two never loop.
+  // for the shop. The same rule as the sign-in's (resolvePostAuthPath), so the two never loop;
+  // an invite waiting for them comes before it.
   const setupPending = meReady && meProfile !== null && needsSetup(meProfile);
   const authCheckReady = authHydrated;
 
@@ -174,10 +175,11 @@ export default function DashboardLayoutClient({
     logout(withNext("/login", `${window.location.pathname}${window.location.search}`));
   }, [isAuthenticated, authCheckReady, signInUnreachable, router]);
 
+  const postAuthPath = setupPending ? resolvePostAuthPath(meProfile) : null;
   useEffect(() => {
-    if (!setupPending) return;
-    router.replace("/onboarding");
-  }, [setupPending, router]);
+    if (!postAuthPath) return;
+    router.replace(postAuthPath);
+  }, [postAuthPath, router]);
 
   useEffect(() => {
     if (meProfileStatus !== "error" || !isNetworkError(meProfileError)) return;
