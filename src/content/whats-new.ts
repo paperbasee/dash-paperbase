@@ -88,6 +88,21 @@ export const WHATS_NEW_MAX_ENTRIES = 30;
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    id: "2026-12-05-new-orders-stand-out",
+    date: "2026-12-05",
+    version: "4.211.0",
+    tag: "improved",
+    title: {
+      en: "New orders stand out in your list",
+      bn: "নতুন অর্ডার এখন তালিকায় আলাদা করে চোখে পড়ে",
+    },
+    body: {
+      en: "On the Orders page, an order nobody has opened yet now shows as a light blue card, so new orders are easy to spot. Opening it turns it back to normal.",
+      bn: "অর্ডার পাতায় যে অর্ডার এখনও কেউ খোলেনি, সেটি এখন হালকা নীল কার্ডে দেখায়, তাই নতুন অর্ডার সহজেই চোখে পড়ে। খুললেই সেটি আবার স্বাভাবিক হয়ে যায়।",
+    },
+    href: "/orders",
+  },
+  {
     id: "2026-12-05-wallet-colours-on-orders",
     date: "2026-12-05",
     version: "4.210.0",
@@ -507,20 +522,6 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
     body: {
       en: "During maintenance or a problem, the notice at the top of your dashboard now starts straight with its words. Its colour still tells you which it is.",
       bn: "রক্ষণাবেক্ষণ বা কোনো সমস্যার সময় ড্যাশবোর্ডের উপরের নোটিশ এখন সরাসরি লেখা দিয়ে শুরু হয়। কোনটা কী, তা এর রং দেখেই বোঝা যায়।",
-    },
-  },
-  {
-    id: "2026-10-09-the-waiting-page-stays-put",
-    date: "2026-10-09",
-    version: "4.189.4",
-    tag: "fixed",
-    title: {
-      en: "The waiting page no longer reloads again and again",
-      bn: "অপেক্ষার পাতা আর বারবার নতুন করে লোড হয় না",
-    },
-    body: {
-      en: "While Paperbase's sign-in was restarting, the waiting page could reload the dashboard over and over. It now waits calmly and opens your dashboard once sign-in is really back.",
-      bn: "Paperbase-এর সাইন ইন আবার চালু হওয়ার সময় অপেক্ষার পাতা বারবার ড্যাশবোর্ড লোড করতে পারত। এখন এটি শান্তভাবে অপেক্ষা করে, আর সাইন ইন সত্যিই ফিরলে তবেই ড্যাশবোর্ড খোলে।",
     },
   },
 ];
