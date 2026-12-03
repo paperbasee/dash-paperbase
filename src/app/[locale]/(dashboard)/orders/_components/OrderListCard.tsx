@@ -9,7 +9,7 @@ import { formatDashboardDateTime } from "@/lib/datetime-display";
 import { numberTextClass } from "@/lib/number-font";
 import { formatOrderFlagLabel } from "@/lib/orders/order-flags";
 import { formatOrderStatusLabel, shownOrderStatus } from "@/lib/orders/order-statuses";
-import { ORDER_FLAG_BADGE, ORDER_STATUS_BADGE } from "@/lib/orders/order-tones";
+import { ORDER_FLAG_BADGE, ORDER_STATUS_BADGE, UNREAD_CARD } from "@/lib/orders/order-tones";
 import { cn } from "@/lib/utils";
 import type { Order } from "@/types";
 
@@ -58,6 +58,7 @@ export function OrderListCard({
 
   const isNew = order.is_new === true;
   const byAutopilot = showAutopilot && Boolean(order.dispatched_by_autopilot);
+  const unread = isNew ? (byAutopilot ? "autopilot" : "new") : null;
   const shown = shownOrderStatus(order);
   const flag = (order.flag || "").trim().toLowerCase();
   const gone = order.unavailable_products_count ?? 0;
@@ -67,10 +68,12 @@ export function OrderListCard({
     <li
       data-order-card={order.public_id}
       className={cn(
-        "relative rounded-card border bg-card px-3.5 py-3 transition-colors",
+        "relative rounded-card border px-3.5 py-3 transition-colors",
         open
-          ? "border-foreground ring-1 ring-inset ring-foreground"
-          : "border-card-border hover:border-muted-foreground/40",
+          ? "border-foreground bg-card ring-1 ring-inset ring-foreground"
+          : unread
+            ? UNREAD_CARD[unread]
+            : "border-card-border bg-card hover:border-muted-foreground/40",
       )}
     >
       {/* The card is one button under its words; the tick box sits above it with its own click. */}
@@ -93,20 +96,9 @@ export function OrderListCard({
             className="form-checkbox pointer-events-auto relative z-10 h-4 w-4 md:h-3.5 md:w-3.5"
             aria-label={tPages("ordersListSelectOrderAria", { orderNumber: order.order_number })}
           />
-          <span
-            className={cn(
-              "text-sm font-semibold",
-              byAutopilot && isNew
-                ? "text-violet-700 dark:text-violet-300"
-                : isNew
-                  ? "text-[#185FA5] dark:text-[#85B7EB]"
-                  : "text-foreground",
-              numClass,
-            )}
-          >
+          <span className={cn("text-sm font-semibold text-foreground", numClass)}>
             {t("title", { orderNumber: order.order_number })}
           </span>
-          {isNew ? <span className="size-1.5 shrink-0 rounded-full bg-[#2563EB] dark:bg-[#60A5FA]" aria-hidden /> : null}
           <span
             className="ml-auto whitespace-nowrap text-xs text-muted-foreground"
             title={formatDashboardDateTime(order.created_at, locale)}

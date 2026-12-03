@@ -112,11 +112,34 @@ describe("an order card", () => {
     expect(card(o, { showAutopilot: false })).not.toContain(">Autopilot<");
   });
 
-  test("the open card is marked, and a click on it closes it; a new order shows its dot", () => {
+  test("the open card is marked, and a click on it closes it", () => {
     const html = card(order(), { open: true });
     expect(html).toContain('aria-current="true"');
     expect(html).toContain('aria-label="Close order 1058"');
-    expect(card(order({ is_new: true }))).toContain("bg-[#2563EB]");
+  });
+
+  /** The card's own classes (the Autopilot badge inside it is violet too). */
+  const cardClass = (html: string) => html.match(/<li data-order-card="[^"]*" class="([^"]*)"/)?.[1] ?? "";
+
+  test("an order nobody opened is light blue, the whole card (owner, 2026-12-03: like Facebook), no dot", () => {
+    const html = card(order({ is_new: true }));
+    expect(cardClass(html)).toContain("bg-blue-50");
+    expect(html).not.toContain("rounded-full bg-[#2563EB]");
+    expect(html).not.toContain("text-[#185FA5]");
+  });
+
+  test("one Autopilot sent is light violet for the owner, light blue for anyone else", () => {
+    const o = order({ is_new: true, dispatched_by_autopilot: true, status: "confirmed" });
+    expect(cardClass(card(o, { showAutopilot: true }))).toContain("bg-violet-50");
+    expect(cardClass(card(o, { showAutopilot: true }))).not.toContain("bg-blue-50");
+    expect(cardClass(card(o, { showAutopilot: false }))).toContain("bg-blue-50");
+  });
+
+  test("an order already opened is plain", () => {
+    const plain = cardClass(card(order({ is_new: false })));
+    expect(plain).toContain("bg-card");
+    expect(plain).not.toContain("bg-blue-50");
+    expect(plain).not.toContain("bg-violet-50");
   });
 
   test("a line whose product is gone says so", () => {

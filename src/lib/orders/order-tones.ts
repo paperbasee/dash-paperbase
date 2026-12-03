@@ -15,6 +15,16 @@ export const ORDER_STATUS_BADGE: Record<string, string> = {
 };
 
 /**
+ * A list card nobody has opened yet, the whole card (owner, 2026-12-03: like Facebook) -- light blue, or light violet
+ * for one Autopilot sent (its number's colour before), shown to the owner alone.
+ */
+export const UNREAD_CARD: Record<"new" | "autopilot", string> = {
+  new: "border-blue-200 bg-blue-50 hover:border-blue-300 dark:border-blue-500/40 dark:bg-blue-500/[0.14] dark:hover:border-blue-500/60",
+  autopilot:
+    "border-violet-200 bg-violet-50 hover:border-violet-300 dark:border-violet-500/40 dark:bg-violet-500/[0.16] dark:hover:border-violet-500/60",
+};
+
+/**
  * A bKash or Nagad payment's status, as a chip on the open order (owner, 2026-12-03): sent is the merchant's turn, sky
  * like `payment_submitted` above; verified green like `confirmed`; failed rose like `cancelled`. None has no chip.
  */
