@@ -22,7 +22,7 @@ import { CopyIconButton } from "../CopyIconButton";
 import { FraudBadge, isFraudRiskLevel } from "../FraudBadge";
 import { FraudCheckButton } from "../FraudCheckButton";
 import type { OrderViewFraud } from "./OrderView";
-import { ViewCard } from "./OrderViewMain";
+import { PHONE_ORDER, ViewCard } from "./OrderViewMain";
 import type { OrderEdit } from "./useOrderEdit";
 
 /** The courier as the order names it ("steadfast"), as a name ("Steadfast"). */
@@ -56,16 +56,20 @@ export function OrderViewSide({
   edit: OrderEdit;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <ProgressCard order={order} />
-      {edit.editing ? <CustomerForm edit={edit} /> : <CustomerCard order={order} whole={whole} />}
-      <FraudCard order={order} fraud={fraud} />
-      <CourierCard order={order} />
+    <div className="flex min-w-0 flex-col gap-4 @max-3xl:contents">
+      <ProgressCard order={order} className={PHONE_ORDER.progress} />
+      {edit.editing ? (
+        <CustomerForm edit={edit} className={PHONE_ORDER.customer} />
+      ) : (
+        <CustomerCard order={order} whole={whole} className={PHONE_ORDER.customer} />
+      )}
+      <FraudCard order={order} fraud={fraud} className={PHONE_ORDER.fraud} />
+      <CourierCard order={order} className={PHONE_ORDER.courier} />
     </div>
   );
 }
 
-function ProgressCard({ order }: { order: Order }) {
+function ProgressCard({ order, className }: { order: Order; className: string }) {
   const t = useTranslations("orderView");
   const locale = useLocale();
   const numClass = numberTextClass(locale);
@@ -109,7 +113,7 @@ function ProgressCard({ order }: { order: Order }) {
 
   const steps = buildOrderProgress(order);
   return (
-    <ViewCard title={t("progress")}>
+    <ViewCard title={t("progress")} className={className}>
       <ol className="text-sm">
         {steps.map((step, index) => {
           const last = index === steps.length - 1;
@@ -156,7 +160,7 @@ function ProgressCard({ order }: { order: Order }) {
   );
 }
 
-function CustomerCard({ order, whole }: { order: Order; whole: Order | undefined }) {
+function CustomerCard({ order, whole, className }: { order: Order; whole: Order | undefined; className: string }) {
   const t = useTranslations("orderView");
   const tPages = useTranslations("pages");
   const locale = useLocale();
@@ -167,6 +171,7 @@ function CustomerCard({ order, whole }: { order: Order; whole: Order | undefined
 
   return (
     <ViewCard
+      className={className}
       title={tPages("orderDetailCustomerTitle")}
       aside={
         customer?.public_id ? (
@@ -236,7 +241,7 @@ function CustomerCard({ order, whole }: { order: Order; whole: Order | undefined
 }
 
 /** The customer and the address while the order is edited (Enter moves on, and saves at the last field). */
-function CustomerForm({ edit }: { edit: OrderEdit }) {
+function CustomerForm({ edit, className }: { edit: OrderEdit; className: string }) {
   const tPages = useTranslations("pages");
   const { handleKeyDown } = useEnterNavigation(() => void edit.save());
   const field = (label: string, required: boolean, input: ReactNode, wide = false) => (
@@ -249,7 +254,7 @@ function CustomerForm({ edit }: { edit: OrderEdit }) {
     </label>
   );
   return (
-    <ViewCard title={tPages("orderDetailCustomerTitle")}>
+    <ViewCard title={tPages("orderDetailCustomerTitle")} className={className}>
       <div className="grid gap-3 sm:grid-cols-2">
         {field(
           tPages("orderNewName"),
@@ -301,7 +306,7 @@ function CustomerForm({ edit }: { edit: OrderEdit }) {
   );
 }
 
-function FraudCard({ order, fraud }: { order: Order; fraud: OrderViewFraud }) {
+function FraudCard({ order, fraud, className }: { order: Order; fraud: OrderViewFraud; className: string }) {
   const t = useTranslations("orderView");
   const tFraud = useTranslations("fraudCheck");
   const checked = fraud.canFraudCheck && isFraudRiskLevel(order.fraud_risk) ? order.fraud_risk : null;
@@ -311,7 +316,7 @@ function FraudCard({ order, fraud }: { order: Order; fraud: OrderViewFraud }) {
   const state = fraud.stateFor(order.public_id);
 
   return (
-    <ViewCard title={tFraud("title")}>
+    <ViewCard title={tFraud("title")} className={className}>
       {checked ? (
         <>
           <FraudBadge
@@ -360,7 +365,7 @@ function FraudCard({ order, fraud }: { order: Order; fraud: OrderViewFraud }) {
   );
 }
 
-function CourierCard({ order }: { order: Order }) {
+function CourierCard({ order, className }: { order: Order; className: string }) {
   const t = useTranslations("orderView");
   const tPages = useTranslations("pages");
   const locale = useLocale();
@@ -370,7 +375,7 @@ function CourierCard({ order }: { order: Order }) {
   const failure = !order.sent_to_courier && !order.courier_dispatch_pending ? (order.courier_dispatch_error || "").trim() : "";
 
   return (
-    <ViewCard title={tPages("orderDetailCourier")}>
+    <ViewCard title={tPages("orderDetailCourier")} className={className}>
       {order.sent_to_courier ? (
         <dl className="space-y-2.5 text-sm">
           {order.courier_provider ? <Fact label={tPages("orderDetailCourier")}>{courierName(order.courier_provider)}</Fact> : null}

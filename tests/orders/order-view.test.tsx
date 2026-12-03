@@ -230,6 +230,34 @@ describe("the open order's cards", () => {
   });
 });
 
+describe("on a phone, one column in the owner's order (2026-12-03)", () => {
+  /** The opening tag of the card a title heads. */
+  const cardOf = (html: string, title: string) => {
+    const start = html.lastIndexOf("<section", html.indexOf(`>${title}<`));
+    return html.slice(start, html.indexOf(">", start));
+  };
+
+  test("Products, Customer, Fraud check, Bill, Note, Order progress, then Courier", () => {
+    const html = view({ whole: order() });
+    const titles = [
+      en.orderView.products,
+      en.pages.orderDetailCustomerTitle,
+      en.fraudCheck.title,
+      en.orderView.bill,
+      en.orderNote.title,
+      en.orderView.progress,
+      en.pages.orderDetailCourier,
+    ];
+    titles.forEach((title, place) => expect(cardOf(html, title), title).toContain(`@max-3xl:order-${place + 1}`));
+  });
+
+  test("the two columns open into that one list only there; the wide layout is as it was", () => {
+    const html = view({ whole: order() });
+    expect(html.match(/flex min-w-0 flex-col gap-4 @max-3xl:contents/g)).toHaveLength(2);
+    expect(html).toContain("@3xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]");
+  });
+});
+
 describe("the payment on the open order (owner, 2026-12-03: in the wallet's own colour)", () => {
   const paid = (fields: Partial<Order>) =>
     order({ status: "confirmed", payment_provider: "bkash", transaction_id: "TESTTRX", payer_number: "01884957605", ...fields });

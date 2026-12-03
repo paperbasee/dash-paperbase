@@ -23,10 +23,35 @@ import type { Order } from "@/types";
 import { LoadFailed } from "./OrderView";
 import type { OrderEdit } from "./useOrderEdit";
 
+/**
+ * Each card's place when the open order is one column (owner, 2026-12-03: on a phone, who orders and whether to trust
+ * them before the money). Wider, the two columns keep their own order; narrower, they open into one list
+ * (`@max-3xl:contents`) and these places set it. Written out in full: Tailwind only builds classes it can read.
+ */
+export const PHONE_ORDER = {
+  products: "@max-3xl:order-1",
+  customer: "@max-3xl:order-2",
+  fraud: "@max-3xl:order-3",
+  bill: "@max-3xl:order-4",
+  note: "@max-3xl:order-5",
+  progress: "@max-3xl:order-6",
+  courier: "@max-3xl:order-7",
+} as const;
+
 /** One of the open order's cards: a title, what sits at its right, and its body. */
-export function ViewCard({ title, aside, children }: { title: ReactNode; aside?: ReactNode; children: ReactNode }) {
+export function ViewCard({
+  title,
+  aside,
+  className,
+  children,
+}: {
+  title: ReactNode;
+  aside?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <section className="rounded-card border border-card-border bg-card p-4 md:p-5">
+    <section className={cn("rounded-card border border-card-border bg-card p-4 md:p-5", className)}>
       <div className="flex min-h-8 items-center justify-between gap-3">
         <h3 className="text-sm font-semibold text-foreground">{title}</h3>
         {aside}
@@ -110,8 +135,9 @@ export function OrderViewMain({
     : null;
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-4 @max-3xl:contents">
       <ViewCard
+        className={PHONE_ORDER.products}
         title={
           <>
             {t("products")}
@@ -195,7 +221,7 @@ export function OrderViewMain({
         )}
       </ViewCard>
 
-      <ViewCard title={t("bill")}>
+      <ViewCard title={t("bill")} className={PHONE_ORDER.bill}>
         {editing ? (
           <div className="mb-4 grid gap-3 @container sm:grid-cols-2">
             <label className="block">
@@ -312,9 +338,9 @@ export function OrderViewMain({
       </ViewCard>
 
       {canEdit ? (
-        <NoteCard key={order.public_id} order={order} onSaved={onNoteSaved} onChanged={onNoteChanged} />
+        <NoteCard key={order.public_id} order={order} onSaved={onNoteSaved} onChanged={onNoteChanged} className={PHONE_ORDER.note} />
       ) : (
-        <ViewCard title={tNote("title")}>
+        <ViewCard title={tNote("title")} className={PHONE_ORDER.note}>
           {note ? (
             <div>
               <p className="whitespace-pre-wrap text-sm text-foreground">{note}</p>
@@ -341,10 +367,12 @@ function NoteCard({
   order,
   onSaved,
   onChanged,
+  className,
 }: {
   order: Order;
   onSaved: (note: OrderNote) => void;
   onChanged: (changed: boolean) => void;
+  className: string;
 }) {
   const tNote = useTranslations("orderNote");
   const draft = useOrderNoteDraft(order, { onSaved });
@@ -353,7 +381,7 @@ function NoteCard({
     return () => onChanged(false);
   }, [draft.changed, onChanged]);
   return (
-    <ViewCard title={tNote("title")}>
+    <ViewCard title={tNote("title")} className={className}>
       <OrderNoteForm draft={draft} orderNumber={order.order_number} />
     </ViewCard>
   );
