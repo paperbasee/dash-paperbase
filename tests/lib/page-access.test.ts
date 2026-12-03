@@ -18,7 +18,6 @@ describe("pageRule -- what an address needs", () => {
   it("asks more of an address that adds or changes something", () => {
     expect(pageRule("/products/new")).toEqual({ appId: "products", key: "products.create" });
     expect(pageRule("/products/prd_1/edit")).toEqual({ appId: "products", key: "products.edit" });
-    expect(pageRule("/orders/new").key).toBe("orders.edit");
   });
 
   it("gates the pages that are no app", () => {

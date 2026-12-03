@@ -23,6 +23,7 @@ import { SECTIONS as ANALYTICS_SECTIONS } from "@/app/[locale]/(dashboard)/analy
 import { SLOT_PAGES } from "@/lib/theme-editor/slot-catalogue";
 import { THEME_EDITOR_HREF } from "@/lib/theme-editor/access";
 import { EDITOR_PAGE_PARAM } from "@/lib/theme-editor/editor-url";
+import { newOrderHref } from "@/lib/orders/orders-panel";
 
 export type PlaceGroup = "places" | "actions";
 
@@ -168,7 +169,7 @@ export const SEARCH_PLACES: readonly SearchPlace[] = [
   {
     id: "action:add-order",
     group: "actions",
-    href: "/orders/new",
+    href: newOrderHref(),
     label: { keys: ["pages.addOrder"] },
     words: ["new order", "create order", "phone order", "নতুন অর্ডার", "অর্ডার যোগ"],
     shows: (a) => a.canShowApp("orders") && a.has("orders.edit"),

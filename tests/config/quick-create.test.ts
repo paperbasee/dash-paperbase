@@ -20,7 +20,7 @@ describe("the Add new menu", () => {
   it("opens each one's new page, or its list with the add form open", () => {
     const hrefs = Object.fromEntries(QUICK_CREATE_ITEMS.map((item) => [item.id, item.href]));
     expect(hrefs).toEqual({
-      order: "/orders/new",
+      order: "/orders?order=new",
       product: "/products/new",
       category: "/categories?open=new",
       coupon: "/coupons?open=new",

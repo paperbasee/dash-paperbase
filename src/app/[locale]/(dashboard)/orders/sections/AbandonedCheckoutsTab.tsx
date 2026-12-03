@@ -11,6 +11,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DeferredNavLink } from "@/components/navigation/DeferredNavLink";
+import { newOrderHref } from "@/lib/orders/orders-panel";
 import { useLocale, useTranslations } from "next-intl";
 import { toLocaleDigits } from "@/lib/locale-digits";
 import { numberTextClass } from "@/lib/number-font";
@@ -148,10 +149,11 @@ export function AbandonedCheckoutsTab() {
                   </span>
                 </td>
                 <td className="px-4 py-3 text-right">
-                  {/* They said yes on the phone: the New order form, started
-                      from this row. Saving it takes the row off this list. */}
+                  {/* They said yes on the phone: the new order form on the
+                      Orders page, started from this row. Saving it takes the
+                      row off this list. */}
                   <DeferredNavLink
-                    href={`/orders/new?abandoned=${row.id}`}
+                    href={newOrderHref(row.id)}
                     onClick={(e) => e.stopPropagation()}
                     className="inline-flex whitespace-nowrap rounded-card bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition hover:bg-primary/90"
                   >

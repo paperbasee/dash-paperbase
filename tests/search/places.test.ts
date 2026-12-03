@@ -116,6 +116,10 @@ describe("finding", () => {
     expect(find("new order")).toContain("action:add-order");
   });
 
+  test("Add order opens the form on the Orders page (owner, 2026-12-03: not its own page)", () => {
+    expect(SEARCH_PLACES.find((place) => place.id === "action:add-order")?.href).toBe("/orders?order=new");
+  });
+
   test("a person's name, phone and passkeys are found in Your Paperbase account, at Accounts", () => {
     // Settings > Account and Security left the dashboard (owner, 2026-10-09).
     for (const words of ["passkey", "my account", "profile", "পাসকি", "আমার অ্যাকাউন্ট"]) {

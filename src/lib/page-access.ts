@@ -15,7 +15,6 @@ import { THEME_EDITOR_HREF } from "@/lib/theme-editor/access";
 const ACTION_ROUTES: readonly (readonly [RegExp, string])[] = [
   [/^\/products\/new$/, "products.create"],
   [/^\/products\/[^/]+\/edit$/, "products.edit"],
-  [/^\/orders\/new$/, "orders.edit"],
   [/^\/blog\/new$/, "blogs.manage"],
 ];
 
