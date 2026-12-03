@@ -88,6 +88,21 @@ export const WHATS_NEW_MAX_ENTRIES = 30;
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    id: "2026-12-06-invited-people-join-your-shop",
+    date: "2026-12-06",
+    version: "4.217.3",
+    tag: "fixed",
+    title: {
+      en: "People you invite join your shop right away",
+      bn: "আপনি যাঁদের আমন্ত্রণ জানান, তাঁরা সরাসরি আপনার দোকানে যোগ দেন",
+    },
+    body: {
+      en: "Someone you invited to your team could be asked to create a shop of their own after opening the link in the sign-up email. Now they come back to your invite and join your shop, even when they open the link on another phone.",
+      bn: "আপনার টিমে আমন্ত্রণ পাওয়া কেউ সাইন আপের ইমেইলের লিংক খুললে তাঁকে নিজের দোকান খুলতে বলা হতে পারত। এখন তিনি আপনার আমন্ত্রণেই ফিরে আসেন আর আপনার দোকানে যোগ দেন, অন্য ফোনে লিংক খুললেও।",
+    },
+    href: "/settings?tab=team",
+  },
+  {
     id: "2026-12-06-returning-shoppers-in-abandoned-checkouts",
     date: "2026-12-06",
     version: "4.217.2",
@@ -512,19 +527,5 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
       bn: "আপনার পাঠানো পেমেন্ট যাচাই করার সময় বিলিং এখন সেটাই দেখায়, আবার পেমেন্ট করতে বলে না। কোনো পেমেন্ট শুরু না হলে এখন কারণটাও জানায়। প্ল্যান শেষ হওয়ার আগে পাঠানো পেমেন্ট যাচাইয়ের সময় আপনার শপ সর্বোচ্চ ৩ দিন খোলা রাখে।",
     },
     href: "/settings?tab=billing",
-  },
-  {
-    id: "2026-11-03-log-out-on-your-account-page",
-    date: "2026-11-03",
-    version: "4.194.0",
-    tag: "improved",
-    title: {
-      en: "Log out moved to your account page",
-      bn: "লগ আউট এখন আপনার অ্যাকাউন্ট পেজে",
-    },
-    body: {
-      en: "Log out is no longer in the menu with your name, so a wrong click can't sign you out. Open Your Paperbase account from that menu: Log out is at the bottom of the page, and it asks before signing you out.",
-      bn: "লগ আউট এখন আর আপনার নামের মেনুতে নেই, তাই ভুল ক্লিকে আর সাইন আউট হবে না। সেই মেনু থেকে \"আপনার Paperbase অ্যাকাউন্ট\" খুলুন: পেজের একদম নিচে লগ আউট আছে, আর সাইন আউট করার আগে সেটি জিজ্ঞেস করে নেয়।",
-    },
   },
 ];
