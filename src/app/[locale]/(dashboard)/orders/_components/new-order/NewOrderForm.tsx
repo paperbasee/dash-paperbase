@@ -342,7 +342,8 @@ export function NewOrderForm({
                           <tr key={item.key} className="bg-card">
                             <td className="px-3 py-2">
                               {/* The product's photo, a big square, with its name beside it (owner,
-                                  2026-12-03); a long name takes two lines rather than being cut. */}
+                                  2026-12-03); the name wraps in a narrow block, so a long one takes more
+                                  lines rather than widening the column (owner, 2026-12-03). */}
                               <div className="flex min-w-0 items-center gap-3">
                                 <div className="size-24 shrink-0 overflow-hidden rounded-card bg-muted">
                                   {imageUrl ? (
@@ -353,7 +354,7 @@ export function NewOrderForm({
                                     </div>
                                   )}
                                 </div>
-                                <p className="line-clamp-2 min-w-0 font-medium text-foreground">
+                                <p className="line-clamp-4 w-40 min-w-0 break-words font-medium text-foreground">
                                   {item.product_name}
                                 </p>
                               </div>
