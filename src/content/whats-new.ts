@@ -88,6 +88,21 @@ export const WHATS_NEW_MAX_ENTRIES = 30;
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    id: "2026-12-05-wallet-colours-on-orders",
+    date: "2026-12-05",
+    version: "4.210.0",
+    tag: "improved",
+    title: {
+      en: "bKash and Nagad payments stand out",
+      bn: "বিকাশ আর নগদ পেমেন্ট এখন সহজেই চোখে পড়ে",
+    },
+    body: {
+      en: "On an open order, a bKash or Nagad payment now shows in the wallet's own colour with its logo, and you can see at a glance whether it is submitted, verified or failed.",
+      bn: "খোলা অর্ডারে বিকাশ বা নগদ পেমেন্ট এখন ওয়ালেটের নিজের রঙে, তার লোগোসহ দেখায়, আর এক নজরেই বোঝা যায় পেমেন্টটি জমা দেওয়া হয়েছে, যাচাই হয়েছে নাকি ব্যর্থ হয়েছে।",
+    },
+    href: "/orders",
+  },
+  {
     id: "2026-12-05-orders-side-by-side",
     date: "2026-12-05",
     version: "4.209.2",
@@ -116,6 +131,21 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
       bn: "Paperbase-এর সাথে চুক্তি করা কাস্টম প্ল্যানের দোকান এখন বিলিং পাতায় সেটি দেখতে পায়: Paperbase পরিচালিত, নবায়নের কোনো তারিখ নেই, সেখানে কিছু পরিশোধ করারও নেই। যেকোনো পক্ষ নোটিশ দিয়ে শেষ না করা পর্যন্ত এটি চলে।",
     },
     href: "/settings?tab=billing",
+  },
+  {
+    id: "2026-12-04-live-updates-stay-connected",
+    date: "2026-12-04",
+    version: "4.207.3",
+    tag: "fixed",
+    title: {
+      en: "Live order updates connect every time",
+      bn: "লাইভ অর্ডার আপডেট এখন প্রতিবার সংযুক্ত হয়",
+    },
+    body: {
+      en: "New orders and payments reach your open dashboard reliably. Before, after a quiet spell the live connection could fail to start for a while.",
+      bn: "নতুন অর্ডার আর পেমেন্ট এখন নির্ভরযোগ্যভাবে আপনার খোলা ড্যাশবোর্ডে পৌঁছায়। আগে কিছুক্ষণ চুপচাপ থাকার পর লাইভ সংযোগ কিছু সময় চালু হতে পারত না।",
+    },
+    href: "/orders",
   },
   {
     id: "2026-11-26-a-new-home-page",
@@ -492,34 +522,5 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
       en: "While Paperbase's sign-in was restarting, the waiting page could reload the dashboard over and over. It now waits calmly and opens your dashboard once sign-in is really back.",
       bn: "Paperbase-এর সাইন ইন আবার চালু হওয়ার সময় অপেক্ষার পাতা বারবার ড্যাশবোর্ড লোড করতে পারত। এখন এটি শান্তভাবে অপেক্ষা করে, আর সাইন ইন সত্যিই ফিরলে তবেই ড্যাশবোর্ড খোলে।",
     },
-  },
-  {
-    id: "2026-10-09-a-clearer-waiting-page",
-    date: "2026-10-09",
-    version: "4.189.1",
-    tag: "improved",
-    title: {
-      en: "A clearer page when Paperbase is away",
-      bn: "Paperbase সাড়া না দিলে আরও পরিষ্কার পাতা",
-    },
-    body: {
-      en: "If Paperbase or its sign-in stops answering, the waiting page now says which part is away, shows what our status page says, and counts down to the next check. Try now checks at once. If your own internet is off, it says that instead, and your dashboard comes back once you're connected.",
-      bn: "Paperbase বা এর সাইন ইন সাড়া না দিলে অপেক্ষার পাতা এখন জানায় কোন অংশ সাড়া দিচ্ছে না, আমাদের স্ট্যাটাস পাতা কী বলছে তা দেখায়, আর পরের বার দেখা পর্যন্ত সময় গুনে দেখায়। \"আবার চেষ্টা করুন\" চাপলে সঙ্গে সঙ্গে দেখা হয়। আপনার নিজের ইন্টারনেট বন্ধ থাকলে সেটাই জানায়, আর সংযোগ ফিরলেই ড্যাশবোর্ড ফিরে আসে।",
-    },
-  },
-  {
-    id: "2026-10-09-pay-early-lose-no-days",
-    date: "2026-10-09",
-    version: "4.188.0",
-    tag: "improved",
-    title: {
-      en: "Pay early, lose no days",
-      bn: "আগে পেমেন্ট করুন, কোনো দিন নষ্ট হবে না",
-    },
-    body: {
-      en: "In your plan's last week you can pay for the next month or year from Settings > Billing or the Plans page. The new period starts the day after your current one ends, so no day is lost. Switching plans works the same way, and a payment sent on time keeps your shop open while we check it.",
-      bn: "প্ল্যানের শেষ সপ্তাহে সেটিংস > বিলিং বা প্ল্যান পাতা থেকে পরের মাস বা বছরের পেমেন্ট করতে পারবেন। নতুন মেয়াদ শুরু হবে চলতি মেয়াদ শেষ হওয়ার পরদিন, তাই কোনো দিন নষ্ট হবে না। প্ল্যান বদলালেও একই নিয়ম, আর সময়মতো পাঠানো পেমেন্ট যাচাইয়ের সময় আপনার দোকান খোলা থাকে।",
-    },
-    href: "/settings?tab=billing",
   },
 ];
