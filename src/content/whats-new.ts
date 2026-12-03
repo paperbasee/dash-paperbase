@@ -88,6 +88,21 @@ export const WHATS_NEW_MAX_ENTRIES = 30;
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    id: "2026-12-06-returning-shoppers-in-abandoned-checkouts",
+    date: "2026-12-06",
+    version: "4.217.1",
+    tag: "fixed",
+    title: {
+      en: "Returning shoppers show in Abandoned checkouts again",
+      bn: "ফিরে আসা ক্রেতারা আবার অসমাপ্ত চেকআউটে দেখাবে",
+    },
+    body: {
+      en: "After you turned an abandoned checkout into an order, that shopper's next unfinished checkout did not show in your list. Now it does. Their cart is also emptied when you make the order, so they do not order the same things twice.",
+      bn: "অসমাপ্ত চেকআউটকে অর্ডারে রূপান্তর করার পর সেই ক্রেতার পরের অসমাপ্ত চেকআউট তালিকায় আসত না। এখন আসে। আপনি অর্ডারটি তৈরি করলে তাঁর কার্টও খালি হয়ে যায়, তাই একই জিনিস দুবার অর্ডার হয় না।",
+    },
+    href: "/orders/abandoned",
+  },
+  {
     id: "2026-12-06-abandoned-checkout-orders-say-so",
     date: "2026-12-06",
     version: "4.217.0",
@@ -511,20 +526,5 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
       en: "Log out is no longer in the menu with your name, so a wrong click can't sign you out. Open Your Paperbase account from that menu: Log out is at the bottom of the page, and it asks before signing you out.",
       bn: "লগ আউট এখন আর আপনার নামের মেনুতে নেই, তাই ভুল ক্লিকে আর সাইন আউট হবে না। সেই মেনু থেকে \"আপনার Paperbase অ্যাকাউন্ট\" খুলুন: পেজের একদম নিচে লগ আউট আছে, আর সাইন আউট করার আগে সেটি জিজ্ঞেস করে নেয়।",
     },
-  },
-  {
-    id: "2026-11-02-a-cleaner-integrations-page",
-    date: "2026-11-02",
-    version: "4.193.1",
-    tag: "improved",
-    title: {
-      en: "A cleaner Integrations page",
-      bn: "আরও গোছানো ইন্টিগ্রেশন পেজ",
-    },
-    body: {
-      en: "Integrations is easier to read. Each service now has its own card, and you can filter them by connected, not connected or coming soon, or by ads and delivery. View details holds a service's on/off switch and its connections.",
-      bn: "ইন্টিগ্রেশন পেজ এখন পড়া আরও সহজ। প্রতিটি সেবার নিজের কার্ড আছে, আর সংযুক্ত, সংযুক্ত নয় বা শিগগিরই আসছে অনুযায়ী, কিংবা বিজ্ঞাপন ও ডেলিভারি অনুযায়ী ফিল্টার করতে পারবেন। সেবার চালু-বন্ধের সুইচ ও কানেকশনগুলো পাবেন বিস্তারিত দেখুন-এ।",
-    },
-    href: "/settings?tab=integrations",
   },
 ];
