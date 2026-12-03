@@ -18,6 +18,8 @@ export interface InvitePreview {
   /** The fixed role ("" slug for an invite the switch to fixed roles cancelled). */
   role: { slug: string; name: string; description: string };
   inviter: { name: string; avatar_seed: string } | null;
+  /** The whole invited address, for signing up or in with; "" once nobody needs it. */
+  email: string;
   email_masked: string;
   expires_at: string;
   viewer: { email: string; refusal: InviteRefusal } | null;
@@ -63,6 +65,7 @@ export function parseInvitePreview(raw: unknown): InvitePreview | null {
     store: { name: text(raw.store.name), logo_url: text(raw.store.logo_url) || null },
     role: { slug: text(raw.role.slug), name: text(raw.role.name), description: text(raw.role.description) },
     inviter,
+    email: text(raw.email),
     email_masked: text(raw.email_masked),
     expires_at: text(raw.expires_at),
     viewer,

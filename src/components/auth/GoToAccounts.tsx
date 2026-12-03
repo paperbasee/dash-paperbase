@@ -13,6 +13,7 @@ import { isSignInEndReason } from "@/lib/sign-in-ended";
 /**
  * The dashboard's Sign in and Create account (`/login`, `/signup`): on to Accounts, where people
  * sign in and up (guidelines/accounts-plan.md, section 7), carrying where to go after (`next`),
+ * the address a team invite was sent to (`email`),
  * why the last sign-in ended (`ended`, which Accounts' page says) and the dashboard's language.
  */
 export function GoToAccounts({ prompt }: { prompt?: "create" }) {
@@ -35,6 +36,7 @@ export function GoToAccounts({ prompt }: { prompt?: "create" }) {
       next: getSafeNextPath(searchParams.get("next")),
       ended: isSignInEndReason(ended) ? ended : null,
       prompt,
+      email: searchParams.get("email"),
       locale,
     }).then((url) => window.location.replace(url));
   }, [searchParams, prompt, locale]);

@@ -87,6 +87,12 @@ describe("the trip out", () => {
     expect((await aTrip({ next: "/orders" })).out.searchParams.has("joining")).toBe(false);
   });
 
+  it("tells Accounts the invited address, for its pages to fill in", async () => {
+    const { out } = await aTrip({ prompt: "create", next: "/team/invite?token=t", email: "rahim@example.test" });
+    expect(out.searchParams.get("login_hint")).toBe("rahim@example.test");
+    expect((await aTrip()).out.searchParams.has("login_hint")).toBe(false);
+  });
+
   it("forgets the trips nobody came back from", async () => {
     const { out: old } = await aTrip();
     vi.useFakeTimers({ now: Date.now() + 31 * 60 * 1000, toFake: ["Date"] });

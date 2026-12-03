@@ -32,6 +32,8 @@ export interface SignInRequest {
   ended?: string | null;
   /** `create`: Accounts' sign-up instead of its sign-in. */
   prompt?: "create";
+  /** The address a team invite was sent to: Accounts' pages fill it in and lock it. */
+  email?: string | null;
   /** The dashboard's language, for Accounts' pages. */
   locale?: string;
 }
@@ -73,8 +75,8 @@ const joinsATeam = (next: string | null | undefined) => Boolean(next?.startsWith
 
 /**
  * The address of Accounts' `/authorize` for this trip, with the trip kept for its return. Extra
- * parameters Accounts' pages read from it: `ended` (why the last sign-in ended), `joining` and
- * `ui_locales`. Where the person is going (`next`) stays in this browser: a team invite's token is
+ * parameters Accounts' pages read from it: `ended` (why the last sign-in ended), `joining`, the
+ * standard's `login_hint` and `ui_locales`. Where the person is going (`next`) stays in this browser: a team invite's token is
  * in it.
  */
 export async function authorizeUrl(request: SignInRequest = {}): Promise<string> {
@@ -100,6 +102,7 @@ export async function authorizeUrl(request: SignInRequest = {}): Promise<string>
   if (request.prompt) params.set("prompt", request.prompt);
   if (request.ended) params.set("ended", request.ended);
   if (joinsATeam(request.next)) params.set("joining", "team");
+  if (request.email) params.set("login_hint", request.email);
   if (request.locale) params.set("ui_locales", request.locale);
   return `${accountsUrl()}/authorize?${params.toString()}`;
 }

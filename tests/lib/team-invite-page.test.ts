@@ -16,6 +16,11 @@ const answer = (over: Record<string, unknown> = {}) => ({
 const read = (over: Record<string, unknown> = {}): InvitePreview => parseInvitePreview(answer(over))!;
 
 describe("the invite page", () => {
+  it("reads the whole address only where the API gives it: to sign up or in with", () => {
+    expect(read().email).toBe("");
+    expect(read({ email: "rahim@example.test" }).email).toBe("rahim@example.test");
+  });
+
   it("reads the API's answer, and nothing that is not as expected", () => {
     expect(read().store).toEqual({ name: "GADZILLA", logo_url: null });
     expect(read({ inviter: null }).inviter).toBeNull();

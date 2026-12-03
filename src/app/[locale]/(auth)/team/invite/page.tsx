@@ -96,10 +96,11 @@ export default function TeamInvitePage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // Signing in or up happens at Accounts, which comes back here to accept.
+  // Signing in or up happens at Accounts, with the address invited, and comes back here to accept.
   const invitePath = `/team/invite?token=${encodeURIComponent(token)}`;
-  const signInHref = withNext("/login", invitePath);
-  const signUpHref = withNext("/signup", invitePath);
+  const invited = preview?.email ? `?${new URLSearchParams({ email: preview.email })}` : "";
+  const signInHref = withNext(`/login${invited}`, invitePath);
+  const signUpHref = withNext(`/signup${invited}`, invitePath);
   // An invite's ID opens only its own person's: another account starts from signing in.
   const signedOutPath = token ? invitePath : "/login";
 
