@@ -1,54 +1,15 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
 import { ClipboardTextIcon } from "@phosphor-icons/react";
 import { Check, ShoppingCart } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { WalletLogo } from "@/components/payments/WalletLogo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useEnterNavigation } from "@/hooks/useEnterNavigation";
 
 export type ManualPaymentProvider = "bkash" | "nagad";
-
-/**
- * Each provider's logo for the light and the dark theme. bKash's "Kash" letters are near-black, so
- * the dark theme has its own copy with white letters; Nagad's red and orange read on both.
- */
-const LOGOS: Record<ManualPaymentProvider, { light: string; dark: string }> = {
-  bkash: {
-    light: "/assets/payment-provider/BKash-bKash2-Logo.wine.svg",
-    dark: "/assets/payment-provider/BKash-bKash2-Logo.dark.svg",
-  },
-  nagad: {
-    light: "/assets/payment-provider/Nagad-Logo.wine.svg",
-    dark: "/assets/payment-provider/Nagad-Logo.wine.svg",
-  },
-};
-
-function ProviderLogo({
-  provider,
-  width,
-  height,
-  className,
-}: {
-  provider: ManualPaymentProvider;
-  width: number;
-  height: number;
-  className: string;
-}) {
-  const { light, dark } = LOGOS[provider];
-  const look = cn("w-auto select-none object-contain object-center [-webkit-user-drag:none]", className);
-  if (light === dark) {
-    return <Image src={light} alt="" width={width} height={height} draggable={false} className={look} />;
-  }
-  return (
-    <>
-      <Image src={light} alt="" width={width} height={height} draggable={false} className={cn(look, "dark:hidden")} />
-      <Image src={dark} alt="" width={width} height={height} draggable={false} className={cn(look, "hidden dark:block")} />
-    </>
-  );
-}
 
 interface Plan {
   name: string;
@@ -174,7 +135,7 @@ export function CheckoutProviderPicker({
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               )}
             >
-              <ProviderLogo provider="bkash" width={238} height={100} className="h-14 max-w-[min(94%,320px)]" />
+              <WalletLogo wallet="bkash" width={238} height={100} className="h-14 max-w-[min(94%,320px)]" />
             </button>
           </div>
         )}
@@ -191,7 +152,7 @@ export function CheckoutProviderPicker({
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               )}
             >
-              <ProviderLogo provider="nagad" width={223} height={100} className="h-14 max-w-[min(94%,320px)]" />
+              <WalletLogo wallet="nagad" width={223} height={100} className="h-14 max-w-[min(94%,320px)]" />
             </button>
           </div>
         )}
@@ -249,8 +210,8 @@ export function CheckoutProviderPaymentCard({
       {/* Brand header — compact padding limits vertical growth */}
       <div className="bg-card px-4 pt-3 pb-1.5">
         <div className="flex items-center justify-center">
-          <ProviderLogo
-            provider={provider}
+          <WalletLogo
+            wallet={provider}
             width={provider === "bkash" ? 238 : 223}
             height={100}
             className="h-12 max-w-[min(100%,340px)]"

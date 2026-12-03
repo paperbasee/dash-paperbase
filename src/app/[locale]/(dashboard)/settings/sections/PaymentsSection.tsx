@@ -12,6 +12,7 @@ import api from "@/lib/api";
 import { isApiHttpError } from "@/lib/api-client";
 import {
   WALLETS,
+  WALLET_TONE,
   changedWallets,
   parsePaymentNumbers,
   type Wallet,
@@ -24,12 +25,6 @@ import {
   settingsInvertedButtonClassName,
   settingsSectionSurfaceClassName,
 } from "../SettingsSectionBody";
-
-/** Each wallet's own colour, as a small mark beside its name. */
-const WALLET_DOT: Record<Wallet, string> = {
-  bkash: "bg-[#E2136E]",
-  nagad: "bg-[#F6921E]",
-};
 
 const EMPTY: Record<Wallet, string> = { bkash: "", nagad: "" };
 
@@ -124,7 +119,7 @@ export default function PaymentsSection({ hidden }: { hidden: boolean }) {
                   {WALLETS.map((wallet) => (
                     <div key={wallet} className="form-field">
                       <label htmlFor={`payment-${wallet}`} className="field-label inline-flex items-center gap-2">
-                        <span aria-hidden className={`size-2 rounded-full ${WALLET_DOT[wallet]}`} />
+                        <span aria-hidden className={`size-2 rounded-full ${WALLET_TONE[wallet].dot}`} />
                         {t(wallet)}
                       </label>
                       <Input

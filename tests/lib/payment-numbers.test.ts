@@ -1,6 +1,21 @@
 import { describe, expect, it } from "vitest";
 
-import { changedWallets, parsePaymentNumbers } from "@/lib/payment-numbers";
+import { changedWallets, parsePaymentNumbers, walletOf } from "@/lib/payment-numbers";
+
+describe("which wallet a payment came from", () => {
+  it("knows bKash and Nagad in any case", () => {
+    expect(walletOf("bkash")).toBe("bkash");
+    expect(walletOf("bKash")).toBe("bkash");
+    expect(walletOf("NAGAD")).toBe("nagad");
+  });
+
+  it("knows no other, and none at all", () => {
+    expect(walletOf("")).toBeNull();
+    expect(walletOf(null)).toBeNull();
+    expect(walletOf(undefined)).toBeNull();
+    expect(walletOf("rocket")).toBeNull();
+  });
+});
 
 describe("Settings > Payments", () => {
   it("reads the API's answer, a missing wallet as an empty one", () => {
