@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ArrowRight, PhoneCall } from "lucide-react";
+import { ArrowRight, Check, PhoneCall, X } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import { DeliveryStatusBadge } from "@/components/orders/DeliveryStatusBadge";
@@ -111,17 +111,20 @@ function ProgressCard({ order, className }: { order: Order; className: string })
         {shown.map((row, index) => {
           const last = index === shown.length - 1;
           return (
-            <li key={row.key} className={cn("relative pl-6", !last && "pb-4")}>
+            <li key={row.key} className={cn("relative pl-7", !last && "pb-4")}>
               {!last ? (
-                <span aria-hidden className="absolute left-[5px] top-3.5 bottom-0 border-l-[1.5px] border-foreground/30" />
+                <span aria-hidden className="absolute left-[7px] top-5 bottom-0 border-l-[1.5px] border-foreground/30" />
               ) : null}
+              {/* What happened is done: a green tick; cancelled, returned, a payment rejected: a red cross. */}
               <span
                 aria-hidden
                 className={cn(
-                  "absolute left-0 top-1 size-3 rounded-full border-[1.5px]",
-                  row.bad ? "border-rose-500 bg-rose-500" : "border-foreground bg-foreground",
+                  "absolute left-0 top-0.5 flex size-4 items-center justify-center rounded-full text-white",
+                  row.bad ? "bg-rose-500" : "bg-emerald-600 dark:bg-emerald-500",
                 )}
-              />
+              >
+                {row.bad ? <X className="size-2.5" strokeWidth={3} /> : <Check className="size-2.5" strokeWidth={3} />}
+              </span>
               <p className={cn("font-medium", row.bad ? "text-rose-700 dark:text-rose-300" : "text-foreground")}>
                 {row.title}
               </p>
