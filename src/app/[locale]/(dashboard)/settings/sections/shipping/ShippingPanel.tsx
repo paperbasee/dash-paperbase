@@ -1,827 +1,474 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
-import { Plus } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Plus, X } from "lucide-react";
 
 import api from "@/lib/api";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ClickableText } from "@/components/ui/clickable-text";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { useBranding } from "@/context/BrandingContext";
 import { useConfirm } from "@/context/ConfirmDialogContext";
+import { useShippingAreasQuery } from "@/hooks/useShippingAreasQuery";
+import { numberTextClass } from "@/lib/number-font";
+import { shippingAreasQueryKey, shippingZonesQueryKey } from "@/lib/query-keys";
+import { optionForm, optionPayload, optionPrice, type OptionForm } from "@/lib/shipping/area-options";
+import { cn } from "@/lib/utils";
 import { notify, normalizeError } from "@/notifications";
-import type {
-  ShippingMethod,
-  ShippingRate,
-  ShippingZone,
-} from "@/types";
-import { useEnterNavigation } from "@/hooks/useEnterNavigation";
-import { pricedZoneIds } from "@/lib/shipping/priced-zones";
-import { useShippingZonesQuery } from "@/hooks/useShippingZonesQuery";
-import { useShippingMethodsQuery } from "@/hooks/useShippingMethodsQuery";
-import { useShippingRatesQuery } from "@/hooks/useShippingRatesQuery";
-import {
-  shippingMethodsQueryKey,
-  shippingRatesQueryKey,
-  shippingZonesQueryKey,
-} from "@/lib/query-keys";
+import type { ShippingArea, ShippingAreaBand, ShippingAreaOption } from "@/types";
 
-const multiSelectClass =
-  "w-full min-h-[6rem] rounded-ui border border-border bg-background px-3 py-2 text-sm text-foreground shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
-
-type ZoneForm = {
-  name: string;
-  is_active: boolean;
-  /** The area the shop's checkout starts on; at most one per shop (API moves it). */
-  is_default: boolean;
-};
-
-type MethodForm = {
-  name: string;
-  method_type: ShippingMethod["method_type"];
-  order: string;
-  is_active: boolean;
-  zone_public_ids: string[];
-};
-
-type RateForm = {
-  shipping_method_public_id: string;
-  shipping_zone_public_id: string;
-  rate_type: ShippingRate["rate_type"];
-  min_order_total: string;
-  max_order_total: string;
-  price: string;
-  is_active: boolean;
-};
-
-const emptyZone: ZoneForm = {
-  name: "",
-  is_active: true,
-  is_default: false,
-};
-
-const emptyMethod: MethodForm = {
-  name: "",
-  method_type: "standard",
-  order: "0",
-  is_active: true,
-  zone_public_ids: [],
-};
-
-const emptyRate: RateForm = {
-  shipping_method_public_id: "",
-  shipping_zone_public_id: "",
-  rate_type: "flat",
-  min_order_total: "",
-  max_order_total: "",
-  price: "",
-  is_active: true,
-};
-
+/**
+ * The Shipping page as delivery areas (owner, 2026-12-03: "make the shipping page more easy"): each area -- its name,
+ * delivery time, default, on/off -- with its delivery options and their prices right in it, as shoppers meet them at
+ * checkout. An option is one price (free from an order total if wanted) or, priced any other way, bands
+ * (lib/shipping/area-options.ts; api 1.228.0 admin/shipping-areas/). An area's own fields go through shipping-zones.
+ */
 export default function ShippingPanel() {
   const tPages = useTranslations("pages");
-  const tCommon = useTranslations("common");
-  const confirm = useConfirm();
-
-  const methodTypeLabel = useMemo(
-    () =>
-      ({
-        standard: tPages("shippingMethodTypeStandard"),
-        express: tPages("shippingMethodTypeExpress"),
-        pickup: tPages("shippingMethodTypePickup"),
-        other: tPages("shippingMethodTypeOther"),
-      }) as Record<ShippingMethod["method_type"], string>,
-    [tPages],
-  );
-
-  const rateTypeLabel = useMemo(
-    () =>
-      ({
-        flat: tPages("shippingRateTypeFlat"),
-        order_total: tPages("shippingRateTypeOrderTotal"),
-        weight: tPages("shippingRateTypeWeight"),
-      }) as Record<ShippingRate["rate_type"], string>,
-    [tPages],
-  );
   const queryClient = useQueryClient();
-  const zonesQuery = useShippingZonesQuery();
-  const methodsQuery = useShippingMethodsQuery();
-  const ratesQuery = useShippingRatesQuery();
-  const zones = zonesQuery.data ?? [];
-  const methods = methodsQuery.data ?? [];
-  const rates = ratesQuery.data ?? [];
-  const loading = zonesQuery.isLoading || methodsQuery.isLoading || ratesQuery.isLoading;
-  const [error, setError] = useState<string>(""); // kept for legacy; do not render inline
-
-  const invalidateShippingQueries = () => {
-    void queryClient.invalidateQueries({ queryKey: shippingZonesQueryKey });
-    void queryClient.invalidateQueries({ queryKey: shippingMethodsQueryKey });
-    void queryClient.invalidateQueries({ queryKey: shippingRatesQueryKey });
-  };
+  const { data: areas = [], isLoading, isError, error } = useShippingAreasQuery();
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
-    const failed = zonesQuery.isError || methodsQuery.isError || ratesQuery.isError;
-    if (!failed) return;
-    const err = zonesQuery.error ?? methodsQuery.error ?? ratesQuery.error;
-    notify.error(err, {
+    if (!isError) return;
+    notify.error(error, {
       title: tPages("toastTitleShippingSettingsNotSaved"),
       fallbackMessage: tPages("toastDescShippingSettingsNotSaved"),
     });
-  }, [
-    zonesQuery.isError,
-    zonesQuery.error,
-    methodsQuery.isError,
-    methodsQuery.error,
-    ratesQuery.isError,
-    ratesQuery.error,
-    tPages,
-  ]);
+  }, [isError, error, tPages]);
 
-  const [editingZone, setEditingZone] = useState<string | "new" | null>(null);
-  const [editingMethod, setEditingMethod] = useState<string | "new" | null>(null);
-  const [editingRate, setEditingRate] = useState<string | "new" | null>(null);
+  /** After a change: the areas as the API answered them, or asked again; the order editors' areas too. */
+  function changed(next?: ShippingArea[]) {
+    if (next) queryClient.setQueryData(shippingAreasQueryKey, next);
+    else void queryClient.invalidateQueries({ queryKey: shippingAreasQueryKey });
+    void queryClient.invalidateQueries({ queryKey: shippingZonesQueryKey });
+  }
 
-  const [zoneForm, setZoneForm] = useState<ZoneForm>(emptyZone);
-  const [methodForm, setMethodForm] = useState<MethodForm>(emptyMethod);
-  const [rateForm, setRateForm] = useState<RateForm>(emptyRate);
+  if (isLoading) return null;
 
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-base font-medium text-foreground">{tPages("shippingAreasTitle")}</h3>
+          <p className="text-sm text-muted-foreground">{tPages("shippingAreasHint")}</p>
+        </div>
+        {!adding ? (
+          <Button type="button" size="sm" onClick={() => setAdding(true)}>
+            <Plus className="size-4" />
+            {tPages("shippingAddArea")}
+          </Button>
+        ) : null}
+      </div>
+
+      {adding ? (
+        <AreaForm
+          onSaved={() => {
+            setAdding(false);
+            changed();
+          }}
+          onCancel={() => setAdding(false)}
+        />
+      ) : null}
+
+      {areas.length === 0 && !adding ? (
+        <p className="rounded-card border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
+          {tPages("shippingAreasEmpty")}
+        </p>
+      ) : null}
+
+      {areas.map((area) => (
+        <AreaCard key={area.public_id} area={area} onChanged={changed} />
+      ))}
+    </div>
+  );
+}
+
+function useNotSaved() {
+  const tPages = useTranslations("pages");
+  return (e: unknown) =>
+    notify.error(e, {
+      title: tPages("toastTitleShippingSettingsNotSaved"),
+      fallbackMessage: tPages("toastDescShippingSettingsNotSaved"),
+    });
+}
+
+function useMoney() {
+  const { currencySymbol } = useBranding();
+  return (value: string | null) => `${currencySymbol}${Number(value || 0).toLocaleString()}`;
+}
+
+/** An area's name and delivery time, new or changed. */
+function AreaForm({ area, onSaved, onCancel }: { area?: ShippingArea; onSaved: () => void; onCancel: () => void }) {
+  const tPages = useTranslations("pages");
+  const tCommon = useTranslations("common");
+  const notSaved = useNotSaved();
+  const [name, setName] = useState(area?.name ?? "");
+  const [days, setDays] = useState(area?.delivery_time ?? "");
   const [saving, setSaving] = useState(false);
-  const zoneFormRef = useRef<HTMLFormElement>(null);
-  const methodFormRef = useRef<HTMLFormElement>(null);
-  const rateFormRef = useRef<HTMLFormElement>(null);
-  const { handleKeyDown } = useEnterNavigation(() => {
-    if (editingRate) rateFormRef.current?.requestSubmit();
-    else if (editingMethod) methodFormRef.current?.requestSubmit();
-    else if (editingZone) zoneFormRef.current?.requestSubmit();
-  });
 
-  const methodByPublicId = useMemo(() => {
-    const m = new Map<string, ShippingMethod>();
-    methods.forEach((x) => m.set(x.public_id, x));
-    return m;
-  }, [methods]);
-  const zoneByPublicId = useMemo(() => {
-    const m = new Map<string, ShippingZone>();
-    zones.forEach((x) => m.set(x.public_id, x));
-    return m;
-  }, [zones]);
-  // An area with no price is charged nothing at checkout; the list says so.
-  const pricedZones = useMemo(() => pricedZoneIds(methods, rates), [methods, rates]);
-
-  async function makeDefaultZone(z: ShippingZone) {
-    try {
-      await api.patch(`admin/shipping-zones/${z.public_id}/`, { is_default: true });
-      invalidateShippingQueries();
-    } catch (e) {
-      notify.error(e, {
-        title: tPages("toastTitleShippingSettingsNotSaved"),
-        fallbackMessage: tPages("toastDescShippingSettingsNotSaved"),
-      });
-    }
-  }
-
-  function openNewZone() {
-    setEditingZone("new");
-    setZoneForm(emptyZone);
-  }
-  function openEditZone(z: ShippingZone) {
-    setEditingZone(z.public_id);
-    setZoneForm({
-      name: z.name,
-      is_active: z.is_active,
-      is_default: Boolean(z.is_default),
-    });
-  }
-
-  function openNewMethod() {
-    setEditingMethod("new");
-    setMethodForm(emptyMethod);
-  }
-  function openEditMethod(m: ShippingMethod) {
-    setEditingMethod(m.public_id);
-    setMethodForm({
-      name: m.name,
-      method_type: m.method_type,
-      order: String(m.order ?? 0),
-      is_active: m.is_active,
-      zone_public_ids: Array.isArray(m.zone_public_ids) ? m.zone_public_ids : [],
-    });
-  }
-
-  function openNewRate() {
-    setEditingRate("new");
-    setRateForm(emptyRate);
-  }
-  function openEditRate(r: ShippingRate) {
-    setEditingRate(r.public_id);
-    setRateForm({
-      shipping_method_public_id: r.shipping_method_public_id,
-      shipping_zone_public_id: r.shipping_zone_public_id,
-      rate_type: r.rate_type,
-      min_order_total: r.min_order_total || "",
-      max_order_total: r.max_order_total || "",
-      price: r.price,
-      is_active: r.is_active,
-    });
-  }
-
-  async function saveZone(e: FormEvent) {
+  async function save(e: FormEvent) {
     e.preventDefault();
+    if (!name.trim()) {
+      notify.warning(tPages("shippingProblemAreaName"), { title: tPages("toastTitleShippingSettingsNotSaved") });
+      return;
+    }
     setSaving(true);
-    setError("");
-    const payload = {
-      name: zoneForm.name.trim(),
-      is_active: zoneForm.is_active,
-      is_default: zoneForm.is_default,
-    };
+    const body = { name: name.trim(), estimated_delivery_text: days.trim() };
     try {
-      if (editingZone === "new") {
-        await api.post("admin/shipping-zones/", payload);
-      } else {
-        await api.patch(`admin/shipping-zones/${editingZone}/`, payload);
-      }
-      setEditingZone(null);
-      invalidateShippingQueries();
-    } catch (e) {
-      notify.error(e, {
-        title: tPages("toastTitleShippingSettingsNotSaved"),
-        fallbackMessage: tPages("toastDescShippingSettingsNotSaved"),
-      });
+      if (area) await api.patch(`admin/shipping-zones/${area.public_id}/`, body);
+      else await api.post("admin/shipping-zones/", body);
+      onSaved();
+    } catch (err) {
+      notSaved(err);
     } finally {
       setSaving(false);
     }
-  }
-
-  async function saveMethod(e: FormEvent) {
-    e.preventDefault();
-    setSaving(true);
-    setError("");
-    const payload = {
-      name: methodForm.name.trim(),
-      method_type: methodForm.method_type,
-      order: parseInt(methodForm.order || "0", 10) || 0,
-      is_active: methodForm.is_active,
-      zone_public_ids: methodForm.zone_public_ids,
-    };
-    try {
-      if (editingMethod === "new") {
-        await api.post("admin/shipping-methods/", payload);
-      } else {
-        await api.patch(`admin/shipping-methods/${editingMethod}/`, payload);
-      }
-      setEditingMethod(null);
-      invalidateShippingQueries();
-    } catch (e) {
-      notify.error(e, {
-        title: tPages("toastTitleShippingSettingsNotSaved"),
-        fallbackMessage: tPages("toastDescShippingSettingsNotSaved"),
-      });
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function saveRate(e: FormEvent) {
-    e.preventDefault();
-    setSaving(true);
-    setError("");
-    const payload: Record<string, unknown> = {
-      shipping_method_public_id: rateForm.shipping_method_public_id,
-      shipping_zone_public_id: rateForm.shipping_zone_public_id,
-      rate_type: rateForm.rate_type,
-      price: rateForm.price,
-      is_active: rateForm.is_active,
-    };
-    if (rateForm.min_order_total) payload.min_order_total = rateForm.min_order_total;
-    if (rateForm.max_order_total) payload.max_order_total = rateForm.max_order_total;
-
-    try {
-      if (editingRate === "new") {
-        await api.post("admin/shipping-rates/", payload);
-      } else {
-        await api.patch(`admin/shipping-rates/${editingRate}/`, payload);
-      }
-      setEditingRate(null);
-      invalidateShippingQueries();
-    } catch (e) {
-      notify.error(e, {
-        title: tPages("toastTitleShippingSettingsNotSaved"),
-        fallbackMessage: tPages("toastDescShippingSettingsNotSaved"),
-      });
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function del(kind: "zones" | "methods" | "rates", publicId: string) {
-    const ok = await confirm({
-      title: tPages("confirmDialogTitleDeleteShipping"),
-      message: tPages("shippingConfirmDelete"),
-      variant: "danger",
-    });
-    if (!ok) return;
-    setError("");
-    try {
-      await api.delete(`admin/shipping-${kind}/${publicId}/`);
-      if (kind === "methods") {
-        notify.success(tPages("toastDescShippingMethodRemoved"), {
-          title: tPages("toastTitleShippingMethodRemoved"),
-        });
-      } else {
-        notify.success(tPages("shippingDeletedSuccess"), {
-          title: tPages("toastTitleShippingMethodRemoved"),
-        });
-      }
-      invalidateShippingQueries();
-    } catch (e) {
-      // An area that orders were delivered to is kept, and the API says how
-      // many (409 `zone_in_use`, 2026-09-27): say it in the merchant's language.
-      const refused = normalizeError(e);
-      const orders = Number((refused.raw as { orders?: unknown } | undefined)?.orders);
-      if (refused.code === "zone_in_use" && Number.isFinite(orders)) {
-        notify.error(tPages("shippingZoneInUse", { count: orders }), {
-          title: tPages("shippingZoneInUseTitle"),
-        });
-        return;
-      }
-      notify.error(e, {
-        title: tPages("toastTitleShippingSettingsNotSaved"),
-        fallbackMessage: tPages("toastDescShippingSettingsNotSaved"),
-      });
-    }
-  }
-
-  if (loading) {
-    return null;
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      <section className="rounded-card border border-border bg-card p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-medium">
-            {tPages("shippingZonesTitle", { count: zones.length })}
-          </h2>
-          <button
-            type="button"
-            onClick={openNewZone}
-            className="flex items-center gap-2 rounded-card border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-muted"
-          >
-            <Plus className="h-4 w-4" />
-            {tCommon("add")}
-          </button>
-        </div>
+    <form onSubmit={save} className="grid gap-3 rounded-card border border-border bg-card p-4 sm:grid-cols-[1fr_12rem_auto]">
+      <label className="block">
+        <span className="mb-1 block text-xs font-medium text-muted-foreground">{tPages("shippingAreaName")}</span>
+        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={tPages("shippingAreaNamePlaceholder")} />
+      </label>
+      <label className="block">
+        <span className="mb-1 block text-xs font-medium text-muted-foreground">{tPages("shippingAreaDeliveryTime")}</span>
+        <Input
+          value={days}
+          onChange={(e) => setDays(e.target.value)}
+          placeholder={tPages("shippingAreaDeliveryTimePlaceholder")}
+        />
+      </label>
+      <div className="flex items-end gap-2">
+        <Button type="submit" size="sm" disabled={saving}>
+          {saving ? tCommon("saving") : tCommon("save")}
+        </Button>
+        <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
+          {tCommon("cancel")}
+        </Button>
+      </div>
+    </form>
+  );
+}
 
-        {editingZone && (
-          <form ref={zoneFormRef} onSubmit={saveZone} className="mb-4 space-y-3">
-            <Input
-              value={zoneForm.name}
-              onChange={(e) => setZoneForm((f) => ({ ...f, name: e.target.value }))}
-              className="text-sm"
-              placeholder={tPages("shippingZoneNamePlaceholder")}
-              required
-              onKeyDown={handleKeyDown}
-            />
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="form-checkbox"
-                checked={zoneForm.is_active}
-                onChange={(e) =>
-                  setZoneForm((f) => ({ ...f, is_active: e.target.checked }))
-                }
-                onKeyDown={handleKeyDown}
-              />
-              {tCommon("active")}
-            </label>
-            <label className="flex items-start gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="form-checkbox mt-0.5"
-                checked={zoneForm.is_default}
-                onChange={(e) =>
-                  setZoneForm((f) => ({ ...f, is_default: e.target.checked }))
-                }
-                onKeyDown={handleKeyDown}
-              />
-              <span>
-                <span className="block">{tPages("shippingZoneDefaultLabel")}</span>
-                <span className="block text-xs text-muted-foreground">
-                  {tPages("shippingZoneDefaultHint")}
-                </span>
+function AreaCard({ area, onChanged }: { area: ShippingArea; onChanged: (next?: ShippingArea[]) => void }) {
+  const tPages = useTranslations("pages");
+  const tCommon = useTranslations("common");
+  const confirm = useConfirm();
+  const notSaved = useNotSaved();
+  const numClass = numberTextClass(useLocale());
+  const [editing, setEditing] = useState(false);
+  /** The option being changed ("new" for one being added), its form open under the list. */
+  const [optionOpen, setOptionOpen] = useState<string | null>(null);
+
+  async function patchArea(body: Record<string, unknown>) {
+    try {
+      await api.patch(`admin/shipping-zones/${area.public_id}/`, body);
+      onChanged();
+    } catch (e) {
+      notSaved(e);
+    }
+  }
+
+  async function deleteArea() {
+    const ok = await confirm({
+      title: tPages("shippingDeleteAreaTitle", { area: area.name }),
+      message: tPages("shippingDeleteAreaMessage"),
+      confirmText: tCommon("delete"),
+      variant: "danger",
+    });
+    if (!ok) return;
+    try {
+      await api.delete(`admin/shipping-zones/${area.public_id}/`);
+      onChanged();
+    } catch (e) {
+      // An area orders were delivered to is kept, and the API says how many (409 `zone_in_use`).
+      const refused = normalizeError(e);
+      const orders = Number((refused.raw as { orders?: unknown } | undefined)?.orders);
+      if (refused.code === "zone_in_use" && Number.isFinite(orders)) {
+        notify.error(tPages("shippingZoneInUse", { count: orders }), { title: tPages("shippingZoneInUseTitle") });
+        return;
+      }
+      notSaved(e);
+    }
+  }
+
+  async function writeOption(request: () => Promise<{ data: ShippingArea[] }>) {
+    try {
+      const { data } = await request();
+      setOptionOpen(null);
+      onChanged(data);
+    } catch (e) {
+      notSaved(e);
+    }
+  }
+
+  async function removeOption(option: ShippingAreaOption) {
+    const ok = await confirm({
+      title: tPages("shippingRemoveOptionTitle", { name: option.name, area: area.name }),
+      message: tPages("shippingRemoveOptionMessage"),
+      confirmText: tPages("shippingRemove"),
+      variant: "danger",
+    });
+    if (!ok) return;
+    try {
+      await api.delete(`admin/shipping-areas/${area.public_id}/options/${option.method_public_id}/`);
+      onChanged();
+    } catch (e) {
+      notSaved(e);
+    }
+  }
+
+  const optionsUrl = `admin/shipping-areas/${area.public_id}/options/`;
+
+  return (
+    <section className={cn("rounded-card border border-border bg-card", !area.is_active && "opacity-70")}>
+      {editing ? (
+        <div className="p-3">
+          <AreaForm
+            area={area}
+            onSaved={() => {
+              setEditing(false);
+              onChanged();
+            }}
+            onCancel={() => setEditing(false)}
+          />
+        </div>
+      ) : (
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <h4 className="font-medium text-foreground">{area.name}</h4>
+            {area.delivery_time ? (
+              <span className={cn("text-sm text-muted-foreground", numClass)}>
+                · {tPages("shippingAreaDays", { days: area.delivery_time })}
               </span>
-            </label>
-            <div className="flex gap-2">
-              <Button
-                type="submit"
-                loading={saving}
-                disabled={saving}
-                className="inline-flex items-center gap-2 rounded-card bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-              >
-                {tCommon("save")}
-              </Button>
-              <button
-                type="button"
-                onClick={() => setEditingZone(null)}
-                className="rounded-card border border-border px-3 py-2 text-sm font-medium hover:bg-muted"
-              >
-                {tCommon("cancel")}
-              </button>
-            </div>
-          </form>
+            ) : null}
+            {area.is_default ? (
+              <Badge variant="secondary" title={tPages("shippingZoneDefaultHint")}>
+                {tPages("shippingZoneDefaultBadge")}
+              </Badge>
+            ) : null}
+            {!area.is_active ? <Badge variant="outline">{tPages("shippingAreaOff")}</Badge> : null}
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            {!area.is_default && area.is_active ? (
+              <ClickableText onClick={() => void patchArea({ is_default: true })}>
+                {tPages("shippingZoneMakeDefault")}
+              </ClickableText>
+            ) : null}
+            <ClickableText onClick={() => void patchArea({ is_active: !area.is_active })}>
+              {area.is_active ? tPages("shippingAreaSwitchOff") : tPages("shippingAreaSwitchOn")}
+            </ClickableText>
+            <ClickableText onClick={() => setEditing(true)}>{tCommon("edit")}</ClickableText>
+            <ClickableText onClick={() => void deleteArea()} className="text-destructive">
+              {tCommon("delete")}
+            </ClickableText>
+          </div>
+        </header>
+      )}
+
+      <div className="px-4 py-3">
+        {area.options.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{tPages("shippingAreaNoOptions")}</p>
+        ) : (
+          <ul className="divide-y divide-border/70">
+            {area.options.map((option) =>
+              optionOpen === option.method_public_id ? (
+                <li key={option.method_public_id} className="py-2">
+                  <OptionEditor
+                    option={option}
+                    onSave={(body) => writeOption(() => api.patch(`${optionsUrl}${option.method_public_id}/`, body))}
+                    onCancel={() => setOptionOpen(null)}
+                  />
+                </li>
+              ) : (
+                <li key={option.method_public_id} className="flex flex-wrap items-center justify-between gap-3 py-2">
+                  <div className="min-w-0">
+                    <p className={cn("text-sm font-medium", option.is_active ? "text-foreground" : "text-muted-foreground")}>
+                      {option.name}
+                    </p>
+                    <p className={cn("text-sm text-muted-foreground", numClass)}>
+                      <OptionPriceText option={option} />
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3 text-sm">
+                    <Switch
+                      checked={option.is_active}
+                      aria-label={tPages("shippingOptionOffer", { name: option.name, area: area.name })}
+                      onCheckedChange={(on) =>
+                        void writeOption(() =>
+                          api.patch(`${optionsUrl}${option.method_public_id}/`, { is_active: on }),
+                        )
+                      }
+                    />
+                    <ClickableText onClick={() => setOptionOpen(option.method_public_id)}>{tCommon("edit")}</ClickableText>
+                    <ClickableText onClick={() => void removeOption(option)} className="text-destructive">
+                      {tPages("shippingRemove")}
+                    </ClickableText>
+                  </div>
+                </li>
+              ),
+            )}
+          </ul>
         )}
 
+        {optionOpen === "new" ? (
+          <div className="mt-2">
+            <OptionEditor onSave={(body) => writeOption(() => api.post(optionsUrl, body))} onCancel={() => setOptionOpen(null)} />
+          </div>
+        ) : (
+          <Button type="button" size="sm" variant="outline" className="mt-2" onClick={() => setOptionOpen("new")}>
+            <Plus className="size-4" />
+            {tPages("shippingAddOption")}
+          </Button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** "৳60", "৳120 · free from ৳2,000", or the bands: "৳100 up to ৳500 · ৳50 from ৳500". */
+function OptionPriceText({ option }: { option: ShippingAreaOption }) {
+  const tPages = useTranslations("pages");
+  const money = useMoney();
+  const price = optionPrice(option);
+  if (price.kind === "price") {
+    return (
+      <>
+        {money(price.price)}
+        {price.freeFrom ? ` · ${tPages("shippingOptionFreeFromText", { amount: money(price.freeFrom) })}` : null}
+      </>
+    );
+  }
+  const band = (one: ShippingAreaBand) =>
+    one.min && one.max
+      ? tPages("shippingBandTextBetween", { price: money(one.price), min: money(one.min), max: money(one.max) })
+      : one.max
+        ? tPages("shippingBandTextUpTo", { price: money(one.price), max: money(one.max) })
+        : one.min
+          ? tPages("shippingBandTextFrom", { price: money(one.price), min: money(one.min) })
+          : money(one.price);
+  return <>{price.bands.map(band).join(" · ")}</>;
+}
+
+const PROBLEM_KEYS = {
+  name: "shippingProblemName",
+  price: "shippingProblemPrice",
+  freeFrom: "shippingProblemFreeFrom",
+  band: "shippingProblemBand",
+} as const;
+
+/** An option's name and price: one price (free from an amount, if wanted), or bands. */
+function OptionEditor({
+  option,
+  onSave,
+  onCancel,
+}: {
+  option?: ShippingAreaOption;
+  onSave: (body: object) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const tPages = useTranslations("pages");
+  const tCommon = useTranslations("common");
+  const [form, setForm] = useState<OptionForm>(() => optionForm(option));
+  const [saving, setSaving] = useState(false);
+  const set = (patch: Partial<OptionForm>) => setForm((prev) => ({ ...prev, ...patch }));
+  const setBand = (index: number, patch: Partial<OptionForm["bands"][number]>) =>
+    set({ bands: form.bands.map((band, at) => (at === index ? { ...band, ...patch } : band)) });
+
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    const result = optionPayload(form);
+    if ("problem" in result) {
+      notify.warning(tPages(PROBLEM_KEYS[result.problem]), { title: tPages("toastTitleShippingSettingsNotSaved") });
+      return;
+    }
+    setSaving(true);
+    try {
+      await onSave(result.body);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={save} className="space-y-3 rounded-card border border-border bg-muted/30 p-3">
+      <label className="block">
+        <span className="mb-1 block text-xs font-medium text-muted-foreground">{tPages("shippingOptionName")}</span>
+        <Input
+          value={form.name}
+          onChange={(e) => set({ name: e.target.value })}
+          placeholder={tPages("shippingOptionNamePlaceholder")}
+        />
+        {option ? <span className="mt-1 block text-xs text-muted-foreground">{tPages("shippingOptionRenameHint")}</span> : null}
+      </label>
+
+      {form.mode === "price" ? (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-muted-foreground">{tPages("shippingOptionPrice")}</span>
+            <Input type="number" min={0} step="0.01" value={form.price} onChange={(e) => set({ price: e.target.value })} />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-muted-foreground">{tPages("shippingOptionFreeFrom")}</span>
+            <Input type="number" min={0} step="0.01" value={form.freeFrom} onChange={(e) => set({ freeFrom: e.target.value })} />
+          </label>
+        </div>
+      ) : (
         <div className="space-y-2">
-          {zones.map((z) => (
-            <div
-              key={z.public_id}
-              className="rounded-card border border-border/60 bg-background px-3 py-2"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="font-medium">
-                    <ClickableText
-                      onClick={() => openEditZone(z)}
-                      className="font-medium text-foreground"
-                    >
-                      {z.name}
-                    </ClickableText>{" "}
-                    <span className="text-xs text-muted-foreground">
-                      {z.is_active ? tCommon("active") : tCommon("inactive")}
-                    </span>
-                    {z.is_default ? (
-                      <span className="ml-2 rounded-tooltip bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">
-                        {tPages("shippingZoneDefaultBadge")}
-                      </span>
-                    ) : null}
-                  </div>
-                  <div className="text-xs text-muted-foreground">
-                    {z.public_id}
-                  </div>
-                  {z.is_active && !pricedZones.has(z.public_id) ? (
-                    <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">{tPages("shippingZoneNoPrice")}</p>
-                  ) : null}
-                </div>
-                <div className="flex shrink-0 flex-col items-end gap-1 text-right text-sm">
-                  {!z.is_default && z.is_active ? (
-                    <ClickableText onClick={() => makeDefaultZone(z)} className="text-sm">
-                      {tPages("shippingZoneMakeDefault")}
-                    </ClickableText>
-                  ) : null}
-                  <ClickableText
-                    variant="destructive"
-                    onClick={() => del("zones", z.public_id)}
-                    className="text-sm"
-                  >
-                    {tCommon("delete")}
-                  </ClickableText>
-                </div>
-              </div>
-            </div>
-          ))}
-          {zones.length === 0 && (
-            <div className="rounded-card border border-border/60 bg-background px-3 py-8 text-center text-sm text-muted-foreground">
-              {tPages("shippingZonesEmpty")}
-            </div>
-          )}
-        </div>
-      </section>
-
-      <section className="rounded-card border border-border bg-card p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-medium">
-            {tPages("shippingMethodsTitle", { count: methods.length })}
-          </h2>
-          <button
-            type="button"
-            onClick={openNewMethod}
-            className="flex items-center gap-2 rounded-card border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-muted"
-          >
-            <Plus className="h-4 w-4" />
-            {tCommon("add")}
-          </button>
-        </div>
-
-        {editingMethod && (
-          <form ref={methodFormRef} onSubmit={saveMethod} className="mb-4 space-y-3">
-            <Input
-              value={methodForm.name}
-              onChange={(e) => setMethodForm((f) => ({ ...f, name: e.target.value }))}
-              className="text-sm"
-              placeholder={tPages("shippingMethodNamePlaceholder")}
-              required
-              onKeyDown={handleKeyDown}
-            />
-            <div className="grid grid-cols-2 gap-3">
-              <Select
-                value={methodForm.method_type}
-                onChange={(e) =>
-                  setMethodForm((f) => ({
-                    ...f,
-                    method_type: e.target.value as ShippingMethod["method_type"],
-                  }))
-                }
-                className="text-sm"
-              >
-                <option value="standard">{tPages("shippingMethodTypeStandard")}</option>
-                <option value="express">{tPages("shippingMethodTypeExpress")}</option>
-                <option value="pickup">{tPages("shippingMethodTypePickup")}</option>
-                <option value="other">{tPages("shippingMethodTypeOther")}</option>
-              </Select>
-              <Input
-                value={methodForm.order}
-                onChange={(e) => setMethodForm((f) => ({ ...f, order: e.target.value }))}
-                className="text-sm"
-                placeholder={tPages("shippingSortOrderPlaceholder")}
-                onKeyDown={handleKeyDown}
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium">
-                {tPages("shippingAppliesToZones")}
+          {form.bands.map((band, index) => (
+            <div key={index} className="grid grid-cols-[1fr_1fr_1fr_auto] items-end gap-2">
+              <label className="block">
+                <span className="mb-1 block text-xs text-muted-foreground">{tPages("shippingBandFrom")}</span>
+                <Input type="number" min={0} step="0.01" value={band.min} onChange={(e) => setBand(index, { min: e.target.value })} />
               </label>
-              <select
-                multiple
-                value={methodForm.zone_public_ids}
-                onChange={(e) => {
-                  const selected = Array.from(e.target.selectedOptions).map((o) => o.value);
-                  setMethodForm((f) => ({ ...f, zone_public_ids: selected }));
-                }}
-                className={multiSelectClass}
-              >
-                {zones.map((z) => (
-                  <option key={z.public_id} value={z.public_id}>
-                    {z.name}
-                  </option>
-                ))}
-              </select>
-              <div className="mt-1 text-xs text-muted-foreground">
-                {tPages("shippingZonesEmptyHint")}
-              </div>
-            </div>
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="form-checkbox"
-                checked={methodForm.is_active}
-                onChange={(e) =>
-                  setMethodForm((f) => ({ ...f, is_active: e.target.checked }))
-                }
-                onKeyDown={handleKeyDown}
-              />
-              {tCommon("active")}
-            </label>
-            <div className="flex gap-2">
+              <label className="block">
+                <span className="mb-1 block text-xs text-muted-foreground">{tPages("shippingBandUpTo")}</span>
+                <Input type="number" min={0} step="0.01" value={band.max} onChange={(e) => setBand(index, { max: e.target.value })} />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-xs text-muted-foreground">{tPages("shippingOptionPrice")}</span>
+                <Input type="number" min={0} step="0.01" value={band.price} onChange={(e) => setBand(index, { price: e.target.value })} />
+              </label>
               <Button
-                type="submit"
-                loading={saving}
-                disabled={saving}
-                className="inline-flex items-center gap-2 rounded-card bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-              >
-                {tCommon("save")}
-              </Button>
-              <button
                 type="button"
-                onClick={() => setEditingMethod(null)}
-                className="rounded-card border border-border px-3 py-2 text-sm font-medium hover:bg-muted"
+                size="icon-xs"
+                variant="ghost"
+                aria-label={tPages("shippingRemoveBand")}
+                disabled={form.bands.length === 1}
+                onClick={() => set({ bands: form.bands.filter((_, at) => at !== index) })}
               >
-                {tCommon("cancel")}
-              </button>
-            </div>
-          </form>
-        )}
-
-        <div className="space-y-2">
-          {methods.map((m) => (
-            <div
-              key={m.public_id}
-              className="rounded-card border border-border/60 bg-background px-3 py-2"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="font-medium">
-                    <ClickableText
-                      onClick={() => openEditMethod(m)}
-                      className="font-medium text-foreground"
-                    >
-                      {m.name}
-                    </ClickableText>{" "}
-                    <span className="text-xs text-muted-foreground">
-                      {m.is_active ? tCommon("active") : tCommon("inactive")}
-                    </span>
-                  </div>
-                  <div className="text-xs text-muted-foreground">
-                    {tPages("shippingMethodMeta", {
-                      type: methodTypeLabel[m.method_type],
-                      order: m.order,
-                      zones:
-                        (m.zone_public_ids || [])
-                          .map((pid) => zoneByPublicId.get(pid)?.name || pid)
-                          .join(", ") || tPages("shippingZonesAll"),
-                    })}
-                  </div>
-                </div>
-                <div className="shrink-0 text-right text-sm">
-                  <ClickableText
-                    variant="destructive"
-                    onClick={() => del("methods", m.public_id)}
-                    className="text-sm"
-                  >
-                    {tCommon("delete")}
-                  </ClickableText>
-                </div>
-              </div>
+                <X />
+              </Button>
             </div>
           ))}
-          {methods.length === 0 && (
-            <div className="rounded-card border border-border/60 bg-background px-3 py-8 text-center text-sm text-muted-foreground">
-              {tPages("shippingMethodsEmpty")}
-            </div>
-          )}
+          <ClickableText onClick={() => set({ bands: [...form.bands, { min: "", max: "", price: "" }] })} className="text-sm">
+            {tPages("shippingAddBand")}
+          </ClickableText>
         </div>
-      </section>
+      )}
 
-      <section className="rounded-card border border-border bg-card p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-medium">
-            {tPages("shippingRatesTitle", { count: rates.length })}
-          </h2>
-          <button
-            type="button"
-            onClick={openNewRate}
-            className="flex items-center gap-2 rounded-card border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-muted"
-          >
-            <Plus className="h-4 w-4" />
-            {tCommon("add")}
-          </button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <ClickableText
+          className="text-sm"
+          onClick={() => set(form.mode === "price" ? { mode: "bands" } : { mode: "price" })}
+        >
+          {form.mode === "price" ? tPages("shippingOptionUseBands") : tPages("shippingOptionUsePrice")}
+        </ClickableText>
+        <div className="flex gap-2">
+          <Button type="submit" size="sm" disabled={saving}>
+            {saving ? tCommon("saving") : tCommon("save")}
+          </Button>
+          <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
+            {tCommon("cancel")}
+          </Button>
         </div>
-
-        {editingRate && (
-          <form ref={rateFormRef} onSubmit={saveRate} className="mb-4 space-y-3">
-            <Select
-              value={rateForm.shipping_method_public_id}
-              onChange={(e) =>
-                setRateForm((f) => ({ ...f, shipping_method_public_id: e.target.value }))
-              }
-              className="text-sm"
-              required
-            >
-              <option value="" disabled>
-                {tPages("shippingSelectMethod")}
-              </option>
-              {methods.map((m) => (
-                <option key={m.public_id} value={m.public_id}>
-                  {m.name}
-                </option>
-              ))}
-            </Select>
-            <Select
-              value={rateForm.shipping_zone_public_id}
-              onChange={(e) =>
-                setRateForm((f) => ({ ...f, shipping_zone_public_id: e.target.value }))
-              }
-              className="text-sm"
-              required
-            >
-              <option value="" disabled>
-                {tPages("shippingSelectZone")}
-              </option>
-              {zones.map((z) => (
-                  <option key={z.public_id} value={z.public_id}>
-                    {z.name}
-                  </option>
-                ))}
-            </Select>
-            <div className="grid grid-cols-2 gap-3">
-              <Select
-                value={rateForm.rate_type}
-                onChange={(e) =>
-                  setRateForm((f) => ({
-                    ...f,
-                    rate_type: e.target.value as ShippingRate["rate_type"],
-                  }))
-                }
-                className="text-sm"
-              >
-                <option value="flat">{tPages("shippingRateTypeFlat")}</option>
-                <option value="order_total">{tPages("shippingRateTypeOrderTotal")}</option>
-                <option value="weight">{tPages("shippingRateTypeWeight")}</option>
-              </Select>
-              <Input
-                value={rateForm.price}
-                onChange={(e) => setRateForm((f) => ({ ...f, price: e.target.value }))}
-                className="text-sm"
-                placeholder={tPages("shippingPricePlaceholder")}
-                required
-                onKeyDown={handleKeyDown}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <Input
-                value={rateForm.min_order_total}
-                onChange={(e) =>
-                  setRateForm((f) => ({ ...f, min_order_total: e.target.value }))
-                }
-                className="text-sm"
-                placeholder={tPages("shippingMinOrderPlaceholder")}
-                onKeyDown={handleKeyDown}
-              />
-              <Input
-                value={rateForm.max_order_total}
-                onChange={(e) =>
-                  setRateForm((f) => ({ ...f, max_order_total: e.target.value }))
-                }
-                className="text-sm"
-                placeholder={tPages("shippingMaxOrderPlaceholder")}
-                onKeyDown={handleKeyDown}
-              />
-            </div>
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="form-checkbox"
-                checked={rateForm.is_active}
-                onChange={(e) =>
-                  setRateForm((f) => ({ ...f, is_active: e.target.checked }))
-                }
-                onKeyDown={handleKeyDown}
-              />
-              {tCommon("active")}
-            </label>
-            <div className="flex gap-2">
-              <Button
-                type="submit"
-                loading={saving}
-                disabled={saving}
-                className="inline-flex items-center gap-2 rounded-card bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-              >
-                {tCommon("save")}
-              </Button>
-              <button
-                type="button"
-                onClick={() => setEditingRate(null)}
-                className="rounded-card border border-border px-3 py-2 text-sm font-medium hover:bg-muted"
-              >
-                {tCommon("cancel")}
-              </button>
-            </div>
-          </form>
-        )}
-
-        <div className="space-y-2">
-          {rates.map((r) => (
-            <div
-              key={r.public_id}
-              className="rounded-card border border-border/60 bg-background px-3 py-2"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="font-medium">
-                    <ClickableText
-                      onClick={() => openEditRate(r)}
-                      className="font-medium text-foreground"
-                    >
-                      {methodByPublicId.get(r.shipping_method_public_id)?.name ||
-                        r.shipping_method_public_id}{" "}
-                      →{" "}
-                      {zoneByPublicId.get(r.shipping_zone_public_id)?.name ||
-                        r.shipping_zone_public_id}
-                    </ClickableText>
-                  </div>
-                  <div className="text-xs text-muted-foreground">
-                    {tPages("shippingRateMeta", {
-                      status: r.is_active ? tCommon("active") : tCommon("inactive"),
-                      rateType: rateTypeLabel[r.rate_type],
-                      price: r.price,
-                    })}
-                    {(r.min_order_total || r.max_order_total) &&
-                      tPages("shippingRateRange", {
-                        min: r.min_order_total || "—",
-                        max: r.max_order_total || "—",
-                      })}
-                  </div>
-                </div>
-                <div className="shrink-0 text-right text-sm">
-                  <ClickableText
-                    variant="destructive"
-                    onClick={() => del("rates", r.public_id)}
-                    className="text-sm"
-                  >
-                    {tCommon("delete")}
-                  </ClickableText>
-                </div>
-              </div>
-            </div>
-          ))}
-          {rates.length === 0 && (
-            <div className="rounded-card border border-border/60 bg-background px-3 py-8 text-center text-sm text-muted-foreground">
-              {tPages("shippingRatesEmpty")}
-            </div>
-          )}
-        </div>
-      </section>
-    </div>
+      </div>
+    </form>
   );
 }

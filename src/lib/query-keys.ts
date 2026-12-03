@@ -58,9 +58,8 @@ export function couponsQueryKey(params: ListPageParams) {
 
 export const shippingZonesQueryKey = ["shipping", "zones"] as const;
 
-export const shippingMethodsQueryKey = ["shipping", "methods"] as const;
-
-export const shippingRatesQueryKey = ["shipping", "rates"] as const;
+/** The Shipping page: every area with its options (admin/shipping-areas/). */
+export const shippingAreasQueryKey = ["shipping", "areas"] as const;
 
 export const ordersListQueryKeyRoot = ["orders", "list"] as const;
 

@@ -691,23 +691,45 @@ export interface CustomerDetailsResponse {
   };
 }
 
+/**
+ * The Shipping page: a delivery area with its options and their prices (api 1.228.0, admin/shipping-areas/).
+ * `delivery_time` is in days, as the shop shows it ("1-2").
+ */
+export interface ShippingArea {
+  public_id: string;
+  name: string;
+  delivery_time: string;
+  is_default: boolean;
+  is_active: boolean;
+  options: ShippingAreaOption[];
+}
+
+/**
+ * An option of an area: one price (`price`, and `free_from` when it is free from an order total), or -- priced any
+ * other way -- only its `bands`, which are always given.
+ */
+export interface ShippingAreaOption {
+  method_public_id: string;
+  name: string;
+  is_active: boolean;
+  price: string | null;
+  free_from: string | null;
+  bands: ShippingAreaBand[];
+}
+
+/** From `min` up to `max` order total (either open), at `price`. Money as the API writes it. */
+export interface ShippingAreaBand {
+  min: string | null;
+  max: string | null;
+  price: string;
+}
+
 export interface ShippingZone {
   public_id: string;
   name: string;
   is_active: boolean;
   /** The area the shop's checkout starts on; at most one per shop. */
   is_default?: boolean;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface ShippingMethod {
-  public_id: string;
-  name: string;
-  method_type: "standard" | "express" | "pickup" | "other";
-  is_active: boolean;
-  order: number;
-  zone_public_ids: string[];
   created_at: string;
   updated_at: string;
 }
@@ -723,17 +745,6 @@ export interface Courier {
   is_active: boolean;
   created_at: string;
   updated_at: string;
-}
-
-export interface ShippingRate {
-  public_id: string;
-  shipping_method_public_id: string;
-  shipping_zone_public_id: string;
-  rate_type: "flat" | "weight" | "order_total";
-  min_order_total: string | null;
-  max_order_total: string | null;
-  price: string;
-  is_active: boolean;
 }
 
 export interface IntegrationEventSettings {
