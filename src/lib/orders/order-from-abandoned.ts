@@ -3,11 +3,12 @@ import type { AbandonedCheckout } from "@/types";
 import { splitShippingAddressForForm } from "./shipping-address-parts";
 
 /**
- * What the New order form starts from when an abandoned checkout is converted
+ * What the new order form starts from when an abandoned checkout is converted
  * (owner, 2026-09-27): the shopper's details as they typed them, and their
- * basket at the prices they were shown. The merchant checks both on the phone
- * before saving, and picks the delivery area -- a checkout that stopped short
- * has none on record.
+ * basket. The merchant checks both on the phone before saving, and picks the
+ * delivery area -- a checkout that stopped short has none on record. A line
+ * is charged today's price, never the basket's (the owner, 2026-12-03: "the
+ * price is derived from the product"), so it carries none of its own.
  */
 export function orderFromAbandoned(row: AbandonedCheckout) {
   const { village, thana } = splitShippingAddressForForm(row.shipping_address, row.district);
@@ -29,7 +30,7 @@ export function orderFromAbandoned(row: AbandonedCheckout) {
         product_image: null as string | null,
         variant_public_id: item.variant_public_id,
         quantity: item.quantity,
-        unit_price: String(item.unit_price ?? "0"),
+        product_price: null as string | null,
       })),
   };
 }

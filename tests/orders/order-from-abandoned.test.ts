@@ -31,7 +31,9 @@ describe("converting an abandoned checkout", () => {
     expect(form.village).toBe("House 12, Road 4");
   });
 
-  it("starts from their basket, at the prices they saw", () => {
+  // Priced at today's prices: a line's price comes from the shop, never from the basket (the owner,
+  // 2026-12-03: "the price is derived from the product").
+  it("starts from their basket, with no price of its own", () => {
     const { items } = orderFromAbandoned(row);
     expect(items).toEqual([
       {
@@ -40,7 +42,7 @@ describe("converting an abandoned checkout", () => {
         product_image: null,
         variant_public_id: "var_1",
         quantity: 2,
-        unit_price: "1200.00",
+        product_price: null,
       },
     ]);
   });

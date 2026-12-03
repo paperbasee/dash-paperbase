@@ -12,6 +12,7 @@ import { DeliveryPicker } from "@/components/orders/DeliveryPicker";
 import { VariantChips } from "@/components/orders/VariantChips";
 import { pickArea } from "@/lib/orders/delivery-picker";
 import { resolveOrderLineImageUrl } from "@/lib/orders/resolve-order-line-image";
+import { newOrderLinePrice } from "@/lib/orders/new-order-line-price";
 import { DistrictPicker } from "@/components/orders/DistrictPicker";
 import { numberTextClass } from "@/lib/number-font";
 import { cn } from "@/lib/utils";
@@ -328,7 +329,15 @@ export function NewOrderForm({
                         const rowProductErr = fieldErrors[`items.${index}.product_public_id`];
                         const imageUrl = resolveOrderLineImageUrl(item.product_image);
                         const rowQtyErr = fieldErrors[`items.${index}.quantity`];
-                        const rowPriceErr = fieldErrors[`items.${index}.unit_price`];
+                        const linePrice = newOrderLinePrice({
+                          variantPrice: selectedVariant?.effective_price,
+                          productPrice: item.product_price,
+                          // The preview prices the lines in the form's order.
+                          previewUnit:
+                            pricingPreview?.lines?.length === items.length
+                              ? pricingPreview.lines[index]?.unit_price
+                              : null,
+                        });
                         return (
                           <tr key={item.key} className="bg-card">
                             <td className="px-3 py-2">
@@ -394,23 +403,12 @@ export function NewOrderForm({
                                 <p className="mt-1 text-xs text-destructive">{rowQtyErr}</p>
                               )}
                             </td>
-                            <td className="px-3 py-2">
-                              <Input
-                                size="sm"
-                                type="number"
-                                step="0.01"
-                                min={0}
-                                value={item.unit_price}
-                                onChange={(e) =>
-                                  updateItem(item.key, "unit_price", e.target.value)
-                                }
-                                className={cn("w-28", numClass, rowPriceErr && "border-destructive")}
-                                aria-invalid={!!rowPriceErr}
-                                onKeyDown={handleKeyDown}
-                              />
-                              {rowPriceErr && (
-                                <p className="mt-1 text-xs text-destructive">{rowPriceErr}</p>
-                              )}
+                            {/* The price comes from the product and its size or colour, shown, never
+                                typed (the owner, 2026-12-03); the API prices the line the same way. */}
+                            <td className={cn("whitespace-nowrap px-3 py-2 font-medium text-foreground", numClass)}>
+                              {linePrice != null
+                                ? `${currencySymbol}${Number(linePrice).toLocaleString()}`
+                                : "—"}
                             </td>
                             <td className="px-3 py-2 text-right">
                               <Button

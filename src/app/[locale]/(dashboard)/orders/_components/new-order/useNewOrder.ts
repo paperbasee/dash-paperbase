@@ -39,7 +39,9 @@ export interface OrderItemRow {
   product_image: string | null;
   variant_public_id: string | null;
   quantity: number;
-  unit_price: string;
+  /** The product's price from the search, which the line is shown at without a size or colour of its
+   *  own; null for an abandoned checkout's line. Never sent: the API prices every line. */
+  product_price: string | null;
 }
 
 export interface OrderForm {
@@ -264,7 +266,7 @@ export function useNewOrder({
         product_image: product.image_url ?? product.image ?? null,
         variant_public_id: null,
         quantity: 1,
-        unit_price: String(product.price ?? "0"),
+        product_price: product.price != null ? String(product.price) : null,
       },
     ]);
     // A search still pending for an older query must not reopen the results after the pick.
@@ -331,7 +333,6 @@ export function useNewOrder({
               product_public_id: item.product_public_id,
               variant_public_id: item.variant_public_id,
               quantity: item.quantity,
-              unit_price: item.unit_price,
             })),
           },
           { signal: ac.signal }
@@ -403,7 +404,6 @@ export function useNewOrder({
           product_public_id: item.product_public_id,
           variant_public_id: item.variant_public_id,
           quantity: item.quantity,
-          unit_price: item.unit_price,
         })),
         ...(fromAbandoned ? { abandoned_checkout_id: fromAbandoned.id } : {}),
       };
