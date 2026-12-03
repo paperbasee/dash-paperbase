@@ -90,15 +90,15 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
     id: "2026-12-06-invited-people-join-your-shop",
     date: "2026-12-06",
-    version: "4.217.3",
+    version: "4.217.4",
     tag: "fixed",
     title: {
       en: "People you invite join your shop right away",
       bn: "আপনি যাঁদের আমন্ত্রণ জানান, তাঁরা সরাসরি আপনার দোকানে যোগ দেন",
     },
     body: {
-      en: "Someone you invited to your team could be asked to create a shop of their own after opening the link in the sign-up email. Now they come back to your invite and join your shop, even when they open the link on another phone.",
-      bn: "আপনার টিমে আমন্ত্রণ পাওয়া কেউ সাইন আপের ইমেইলের লিংক খুললে তাঁকে নিজের দোকান খুলতে বলা হতে পারত। এখন তিনি আপনার আমন্ত্রণেই ফিরে আসেন আর আপনার দোকানে যোগ দেন, অন্য ফোনে লিংক খুললেও।",
+      en: "Someone you invited to your team could be asked to create a shop of their own after opening the link in the sign-up email. Now they come back to your invite and join your shop, even when they open the link on another phone. Their email is already filled in, the one you invited.",
+      bn: "আপনার টিমে আমন্ত্রণ পাওয়া কেউ সাইন আপের ইমেইলের লিংক খুললে তাঁকে নিজের দোকান খুলতে বলা হতে পারত। এখন তিনি আপনার আমন্ত্রণেই ফিরে আসেন আর আপনার দোকানে যোগ দেন, অন্য ফোনে লিংক খুললেও। যে ইমেইলে আমন্ত্রণ পাঠিয়েছেন, সেটি আগে থেকেই বসানো থাকে।",
     },
     href: "/settings?tab=team",
   },
