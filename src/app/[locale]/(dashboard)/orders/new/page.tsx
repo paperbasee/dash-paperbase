@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormField } from "@/components/ui/form-field";
+import { DeliveryPicker } from "@/components/orders/DeliveryPicker";
+import { pickArea } from "@/lib/orders/delivery-picker";
 import { DistrictPicker } from "@/components/orders/DistrictPicker";
 import { numberTextClass } from "@/lib/number-font";
 import { cn } from "@/lib/utils";
@@ -38,7 +40,6 @@ export default function NewOrderPage() {
     variantsByProductId,
     variantsLoadingByProductId,
     shippingZones,
-    shippingMethods,
     displayTotal,
     pricingPreview,
     pricingDisplay,
@@ -107,43 +108,6 @@ export default function NewOrderPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <FormField label={tPages("orderNewShippingMethod")}>
-                  <Select
-                    value={form.shipping_method_public_id}
-                    onChange={(e) => updateForm({ shipping_method_public_id: e.target.value })}
-                    aria-invalid={!!fieldErrors.shipping_method_public_id}
-                    className={cn(fieldErrors.shipping_method_public_id && "border-destructive")}
-                  >
-                    <option value="">{tPages("orderNewShippingMethodAuto")}</option>
-                    {shippingMethods.map((m) => (
-                      <option key={m.public_id} value={m.public_id}>
-                        {m.name}
-                      </option>
-                    ))}
-                  </Select>
-                </FormField>
-
-                <FormField
-                  label={tPages("orderNewDeliveryZone")}
-                  required
-                  error={fieldErrors.shipping_zone_public_id}
-                >
-                  <Select
-                    value={form.shipping_zone_public_id}
-                    onChange={(e) => updateForm({ shipping_zone_public_id: e.target.value })}
-                    aria-invalid={!!fieldErrors.shipping_zone_public_id}
-                    className={cn(fieldErrors.shipping_zone_public_id && "border-destructive")}
-                    required
-                  >
-                    <option value="">{tPages("orderNewSelectZone")}</option>
-                    {shippingZones.map((z) => (
-                      <option key={z.public_id} value={z.public_id}>
-                        {z.name}
-                      </option>
-                    ))}
-                  </Select>
-                </FormField>
-
                 <FormField label={tPages("orderNewName")} required error={fieldErrors.shipping_name}>
                   <Input
                     id="order-shipping-name"
@@ -235,6 +199,21 @@ export default function NewOrderPage() {
                       invalid={!!fieldErrors.district}
                     />
                   </FormField>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <DeliveryPicker
+                    zones={shippingZones}
+                    zoneId={form.shipping_zone_public_id}
+                    display={pricingDisplay}
+                    preview={pricingPreview}
+                    currencySymbol={currencySymbol}
+                    onPickArea={(zonePublicId) => updateForm(pickArea(zonePublicId))}
+                    onPickOption={(methodPublicId) => updateForm({ shipping_method_public_id: methodPublicId })}
+                  />
+                  {fieldErrors.shipping_zone_public_id ? (
+                    <p className="mt-1.5 text-xs text-destructive">{fieldErrors.shipping_zone_public_id}</p>
+                  ) : null}
                 </div>
               </div>
             </CardContent>
@@ -503,9 +482,6 @@ export default function NewOrderPage() {
                     </span>
                   </p>
                 </div>
-              )}
-              {pricingDisplay === "chooseZone" && (
-                <p className="text-xs text-muted-foreground">{tPages("orderNewSelectZoneForPreview")}</p>
               )}
               {pricingDisplay === "unavailable" && (
                 <p className="text-xs text-muted-foreground">{tPages("toastDescTotalsPreviewPaused")}</p>

@@ -75,6 +75,21 @@ export interface OrderPricingPreview {
   shipping_cost: string;
   total: string;
   lines?: Array<Record<string, string | number>>;
+  /**
+   * Every delivery option the chosen area offers for this basket, priced as the order will be (api 1.228.0), in
+   * the shop's order: what the delivery picker offers.
+   */
+  delivery_options?: OrderDeliveryOption[];
+  /** The option these totals priced: the one chosen, or the cheapest. */
+  shipping_method_public_id?: string | null;
+}
+
+/** One delivery option of an area, priced for this basket (`OrderPricingPreview.delivery_options`). */
+export interface OrderDeliveryOption {
+  method_public_id: string;
+  name: string;
+  /** Money, as the API writes it ("150.00"); "0.00" is free. */
+  price: string;
 }
 
 export type OrderStatus =
@@ -134,6 +149,9 @@ export interface Order {
   shipping_cost?: string;
   shipping_zone_public_id?: string | null;
   shipping_method_public_id?: string | null;
+  /** The delivery area and option by name (one order only, api 1.228.0). */
+  shipping_zone_name?: string | null;
+  shipping_method_name?: string | null;
   total: string;
   shipping_name: string;
   shipping_address: string;

@@ -8,8 +8,8 @@ import { OrderLineProductCard } from "@/components/orders/order-line-product-car
 import { OrderNoteForm, useOrderNoteDraft } from "@/components/orders/order-note";
 import { OrderPreviewLineItem } from "@/components/orders/order-preview/OrderPreviewLineItem";
 import { ProductSearchBar } from "@/components/orders/product-search-bar";
+import { DeliveryPicker } from "@/components/orders/DeliveryPicker";
 import { WalletLogo } from "@/components/payments/WalletLogo";
-import { Select } from "@/components/ui/select";
 import { useBranding } from "@/context/BrandingContext";
 import { toLocaleDigits } from "@/lib/locale-digits";
 import { numberTextClass } from "@/lib/number-font";
@@ -74,7 +74,7 @@ function MoneyRow({ label, children, strong }: { label: string; children: ReactN
  * The order itself, the open order's left column: its products, the bill (with how it is paid) and the
  * team's note, written in place. Products come with the whole order.
  * While the order is edited, the products take the search and the editable lines, and the bill the
- * delivery zone, the shipping method and the new total.
+ * delivery picker (the area, then its options with their prices) and the new total.
  */
 export function OrderViewMain({
   order,
@@ -130,9 +130,8 @@ export function OrderViewMain({
       ) : null}
     </>
   );
-  const method = order.shipping_method_public_id
-    ? edit.methods.find((one) => one.public_id === order.shipping_method_public_id)?.name
-    : null;
+  // Where it goes and how: "Outside Dhaka · Standard" (the order's own names, api 1.228.0).
+  const delivery = [order.shipping_zone_name, order.shipping_method_name].filter(Boolean).join(" · ");
 
   return (
     <div className="flex min-w-0 flex-col gap-4 @max-3xl:contents">
@@ -223,85 +222,56 @@ export function OrderViewMain({
 
       <ViewCard title={t("bill")} className={PHONE_ORDER.bill}>
         {editing ? (
-          <div className="mb-4 grid gap-3 @container sm:grid-cols-2">
-            <label className="block">
-              <span className="mb-1 block text-xs font-medium text-muted-foreground">
-                {tPages("orderNewDeliveryZone")}
-                <span className="ml-0.5 text-destructive">*</span>
-              </span>
-              <Select
-                value={edit.form.shipping_zone_public_id}
-                onChange={(e) => edit.setField("shipping_zone_public_id", e.target.value)}
-              >
-                <option value="">{tPages("orderNewSelectZone")}</option>
-                {edit.zones.map((zone) => (
-                  <option key={zone.public_id} value={zone.public_id}>
-                    {zone.name}
-                  </option>
-                ))}
-              </Select>
-            </label>
-            <label className="block">
-              <span className="mb-1 block text-xs font-medium text-muted-foreground">{tPages("orderNewShippingMethod")}</span>
-              <Select
-                value={edit.form.shipping_method_public_id}
-                onChange={(e) => edit.setField("shipping_method_public_id", e.target.value)}
-              >
-                <option value="">{tPages("orderNewShippingMethodAuto")}</option>
-                {edit.methods.map((one) => (
-                  <option key={one.public_id} value={one.public_id}>
-                    {one.name}
-                  </option>
-                ))}
-              </Select>
-            </label>
+          <div className="mb-4">
+            <DeliveryPicker
+              zones={edit.zones}
+              zoneId={edit.form.shipping_zone_public_id}
+              display={edit.pricing.display}
+              preview={edit.pricing.preview}
+              currencySymbol={currencySymbol}
+              onPickArea={edit.pickArea}
+              onPickOption={edit.pickOption}
+            />
           </div>
         ) : null}
-        {editing ? (
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            {tPages("orderDetailSavedPersisted")}
-          </p>
-        ) : null}
-        <dl className={cn("space-y-1.5 text-sm", numClass)}>
-          <MoneyRow label={tPages("orderDetailSubtotalBeforeDiscount")}>{amount(order.subtotal_before_discount)}</MoneyRow>
-          {discount > 0 ? <MoneyRow label={tPages("orderDetailDiscount")}>−{amount(discount)}</MoneyRow> : null}
-          {discount > 0 ? (
-            <MoneyRow label={tPages("orderDetailSubtotalAfterDiscount")}>{amount(order.subtotal_after_discount)}</MoneyRow>
-          ) : null}
-          <MoneyRow label={tPages("orderDetailShippingCost")}>{shipping > 0 ? amount(shipping) : "—"}</MoneyRow>
-          {method ? <MoneyRow label={tPages("orderDetailShippingMethodLabel")}>{method}</MoneyRow> : null}
-          <MoneyRow label={tPages("orderDetailTotal")} strong>
-            {amount(order.total)}
-          </MoneyRow>
-        </dl>
-        {editing ? (
-          <div className="mt-4 border-t border-border pt-3">
-            <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              {tPages("orderDetailNewTotalPreview")}
-            </p>
-            {edit.pricing.display === "totals" && edit.pricing.preview ? (
-              <dl className={cn("space-y-1.5 text-sm", numClass)}>
-                <MoneyRow label={tPages("orderDetailSubtotalBeforeDiscount")}>
-                  {amount(edit.pricing.preview.subtotal_before_discount)}
-                </MoneyRow>
-                {Number(edit.pricing.preview.discount_total) > 0 ? (
-                  <MoneyRow label={tPages("orderDetailDiscount")}>−{amount(edit.pricing.preview.discount_total)}</MoneyRow>
-                ) : null}
-                <MoneyRow label={tPages("orderDetailShippingCost")}>
-                  {Number(edit.pricing.preview.shipping_cost) > 0 ? amount(edit.pricing.preview.shipping_cost) : "—"}
-                </MoneyRow>
-                <MoneyRow label={tPages("orderDetailTotal")} strong>
-                  {amount(edit.pricing.preview.total)}
-                </MoneyRow>
-              </dl>
-            ) : edit.pricing.display === "chooseZone" ? (
-              <p className="text-sm text-muted-foreground">{tPages("orderNewSelectZoneForPreview")}</p>
-            ) : edit.pricing.display === "unavailable" ? (
-              <p className="text-sm text-muted-foreground">{tPages("toastDescTotalsPreviewPaused")}</p>
-            ) : edit.pricing.display === "calculating" ? (
-              <p className="text-sm text-muted-foreground">{tPages("orderDetailCalculating")}</p>
+        {!editing ? (
+          <dl className={cn("space-y-1.5 text-sm", numClass)}>
+            <MoneyRow label={tPages("orderDetailSubtotalBeforeDiscount")}>{amount(order.subtotal_before_discount)}</MoneyRow>
+            {discount > 0 ? <MoneyRow label={tPages("orderDetailDiscount")}>−{amount(discount)}</MoneyRow> : null}
+            {discount > 0 ? (
+              <MoneyRow label={tPages("orderDetailSubtotalAfterDiscount")}>{amount(order.subtotal_after_discount)}</MoneyRow>
             ) : null}
-          </div>
+            <MoneyRow label={tPages("orderDetailShippingCost")}>{shipping > 0 ? amount(shipping) : "—"}</MoneyRow>
+            {delivery ? <MoneyRow label={tPages("orderDetailShippingMethodLabel")}>{delivery}</MoneyRow> : null}
+            <MoneyRow label={tPages("orderDetailTotal")} strong>
+              {amount(order.total)}
+            </MoneyRow>
+          </dl>
+        ) : edit.pricing.display === "totals" && edit.pricing.preview ? (
+          // One bill while editing: the new total, the saved one beside it when it differs.
+          <dl className={cn("space-y-1.5 text-sm", numClass)}>
+            <MoneyRow label={tPages("orderDetailSubtotalBeforeDiscount")}>
+              {amount(edit.pricing.preview.subtotal_before_discount)}
+            </MoneyRow>
+            {Number(edit.pricing.preview.discount_total) > 0 ? (
+              <MoneyRow label={tPages("orderDetailDiscount")}>−{amount(edit.pricing.preview.discount_total)}</MoneyRow>
+            ) : null}
+            <MoneyRow label={tPages("orderDetailShippingCost")}>
+              {Number(edit.pricing.preview.shipping_cost) > 0 ? amount(edit.pricing.preview.shipping_cost) : "—"}
+            </MoneyRow>
+            <MoneyRow label={tPages("orderDetailTotal")} strong>
+              {Number(edit.pricing.preview.total) !== Number(order.total) ? (
+                <span className="mr-2 text-xs font-normal text-muted-foreground">
+                  {t("billWas", { amount: amount(order.total) })}
+                </span>
+              ) : null}
+              {amount(edit.pricing.preview.total)}
+            </MoneyRow>
+          </dl>
+        ) : edit.pricing.display === "unavailable" ? (
+          <p className="text-sm text-muted-foreground">{tPages("toastDescTotalsPreviewPaused")}</p>
+        ) : edit.pricing.display === "calculating" ? (
+          <p className="text-sm text-muted-foreground">{tPages("orderDetailCalculating")}</p>
         ) : null}
         {wallet ? (
           // A bKash or Nagad payment in the wallet's own colour, its logo naming it (owner, 2026-12-03).

@@ -83,7 +83,7 @@ describe("totals preview wiring", () => {
   const bnPages = (bn as Record<string, any>).pages as Record<string, string>;
 
   it("has the hint copy in English and Bengali", () => {
-    for (const key of ["orderNewSelectZoneForPreview", "toastDescTotalsPreviewPaused", "orderDetailCalculating"]) {
+    for (const key of ["toastDescTotalsPreviewPaused", "orderDetailCalculating"]) {
       expect(enPages[key]?.trim(), `en ${key}`).toBeTruthy();
       expect(bnPages[key]?.trim(), `bn ${key}`).toBeTruthy();
       expect(bnPages[key], `bn ${key} is untranslated`).not.toBe(enPages[key]);
@@ -98,10 +98,8 @@ describe("totals preview wiring", () => {
     }
   });
 
-  it("shows the zone hint on both pages", () => {
-    expect(NEW_ORDER_PAGE).toContain('pricingDisplay === "chooseZone"');
-    expect(NEW_ORDER_PAGE).toContain('tPages("orderNewSelectZoneForPreview")');
-    expect(EDIT_VIEW).toContain('edit.pricing.display === "chooseZone"');
-    expect(EDIT_VIEW).toContain('tPages("orderNewSelectZoneForPreview")');
+  it("both pages ask for the area in the one delivery picker (tests/orders/delivery-picker.test.tsx)", () => {
+    expect(NEW_ORDER_PAGE).toContain("<DeliveryPicker");
+    expect(EDIT_VIEW).toContain("<DeliveryPicker");
   });
 });

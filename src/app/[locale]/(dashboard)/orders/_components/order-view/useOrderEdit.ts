@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 
 import type { LineItemEdit } from "@/components/orders/order-line-product-card";
 import { useOrderEditorVariants } from "@/hooks/useOrderEditorVariants";
-import { useShippingMethodsQuery } from "@/hooks/useShippingMethodsQuery";
 import { useShippingZonesQuery } from "@/hooks/useShippingZonesQuery";
 import api from "@/lib/api";
 import { orderLineEditKey, type EditableOrderItem } from "@/lib/orders/editable-order-item";
@@ -17,6 +16,7 @@ import {
   shouldRequestPricingPreview,
   type PricingPreviewDisplay,
 } from "@/lib/orders/order-pricing-preview";
+import { pickArea as pickAreaFields } from "@/lib/orders/delivery-picker";
 import { createProductSearchScheduler } from "@/lib/orders/product-search-scheduler";
 import { splitShippingAddressForForm } from "@/lib/orders/shipping-address-parts";
 import { notify } from "@/notifications";
@@ -69,7 +69,7 @@ export type OrderEdit = ReturnType<typeof useOrderEdit>;
 /**
  * Editing the open order in place (owner, 2026-12-02: the order's own page is gone): its products
  * (search to add, size, colour and quantity, take out), the customer and address, the delivery
- * zone and shipping method, and the new total while it changes. Moved from that page as it was.
+ * area and option (the delivery picker), and the new total while it changes.
  * `onSaved` gets the order the API saved.
  */
 export function useOrderEdit({ order, onSaved }: { order: Order | undefined; onSaved: (fresh: Order) => void }) {
@@ -91,7 +91,6 @@ export function useOrderEdit({ order, onSaved }: { order: Order | undefined; onS
   const [showing, setShowing] = useState(false);
 
   const { data: zones = [] } = useShippingZonesQuery({ enabled: editing });
-  const { data: methods = [] } = useShippingMethodsQuery();
 
   // Debounced, newest-query-wins product search (a request per pause, not per keystroke).
   const [productSearch] = useState(() =>
@@ -232,6 +231,16 @@ export function useOrderEdit({ order, onSaved }: { order: Order | undefined; onS
     setForm((prev) => ({ ...prev, [key]: value }));
   }, []);
 
+  /** An area picked: its cheapest option is priced until another is picked (lib/orders/delivery-picker.ts). */
+  const pickArea = useCallback(
+    (zonePublicId: string) => setForm((prev) => ({ ...prev, ...pickAreaFields(zonePublicId) })),
+    [],
+  );
+  const pickOption = useCallback(
+    (methodPublicId: string) => setForm((prev) => ({ ...prev, shipping_method_public_id: methodPublicId })),
+    [],
+  );
+
   function lineEdit(line: EditableOrderItem): LineItemEdit {
     return (
       edits[orderLineEditKey(line)] ?? {
@@ -356,6 +365,7 @@ export function useOrderEdit({ order, onSaved }: { order: Order | undefined; onS
     },
     pricing,
     zones,
-    methods,
+    pickArea,
+    pickOption,
   };
 }

@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useDeferredNavigate } from "@/hooks/useDeferredNavigate";
-import { useShippingMethodsQuery } from "@/hooks/useShippingMethodsQuery";
 import { useShippingZonesQuery } from "@/hooks/useShippingZonesQuery";
 import { useOrderEditorVariants } from "@/hooks/useOrderEditorVariants";
 import api from "@/lib/api";
@@ -168,9 +167,7 @@ export function useNewOrder() {
   }, [variantErrors, unreportedVariantErrors, t]);
 
   const zonesQuery = useShippingZonesQuery();
-  const methodsQuery = useShippingMethodsQuery();
   const shippingZones = zonesQuery.data ?? [];
-  const shippingMethods = methodsQuery.data ?? [];
 
   // The shop's default delivery area, as its checkout starts on it
   // (Settings > Shipping). Only while nothing has been chosen.
@@ -184,11 +181,7 @@ export function useNewOrder() {
   const [pricingPreview, setPricingPreview] = useState<OrderPricingPreview | null>(null);
   const [pricingPreviewFailed, setPricingPreviewFailed] = useState(false);
 
-  const shippingSetupError = zonesQuery.isError
-    ? zonesQuery.error
-    : methodsQuery.isError
-      ? methodsQuery.error
-      : null;
+  const shippingSetupError = zonesQuery.isError ? zonesQuery.error : null;
   useEffect(() => {
     if (!shippingSetupError) return;
     notify.error(shippingSetupError, {
@@ -490,7 +483,6 @@ export function useNewOrder() {
     variantsByProductId,
     variantsLoadingByProductId,
     shippingZones,
-    shippingMethods,
     displayTotal,
     pricingPreview,
     pricingDisplay,
