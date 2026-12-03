@@ -4347,6 +4347,8 @@
     "tryAgain": "Please try again."
   },
   "orderView": {
+    "fromAbandoned": "Abandoned checkout",
+    "fromAbandonedTitle": "Your team made this order from an abandoned checkout",
     "openOrder": "Open order {orderNumber}",
     "closeOrder": "Close order {orderNumber}",
     "title": "Order #{orderNumber}",

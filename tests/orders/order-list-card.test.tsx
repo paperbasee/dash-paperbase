@@ -112,6 +112,13 @@ describe("an order card", () => {
     expect(card(o, { showAutopilot: false })).not.toContain(">Autopilot<");
   });
 
+  test("an order the team made from an abandoned checkout says so; any other does not", () => {
+    expect(card(order({ from_abandoned_checkout: true }))).toContain(">Abandoned checkout<");
+    expect(card(order({ from_abandoned_checkout: true }), {}, "bn")).toContain(">অসমাপ্ত চেকআউট<");
+    expect(card(order({ from_abandoned_checkout: false }))).not.toContain("Abandoned checkout");
+    expect(card(order())).not.toContain("Abandoned checkout");
+  });
+
   test("the open card is marked, and a click on it closes it", () => {
     const html = card(order(), { open: true });
     expect(html).toContain('aria-current="true"');

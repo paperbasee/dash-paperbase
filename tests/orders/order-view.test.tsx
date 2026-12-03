@@ -161,6 +161,11 @@ describe("the open order's header", () => {
     expect(read).toContain(">After 5 PM<");
   });
 
+  test("an order the team made from an abandoned checkout says so under its number", () => {
+    expect(view({ whole: order({ from_abandoned_checkout: true }) })).toContain(">Abandoned checkout<");
+    expect(view({ whole: order() })).not.toContain("Abandoned checkout");
+  });
+
   test("a cancelled order says it cannot change", () => {
     expect(view({ whole: order({ status: "cancelled" }) })).toContain(en.pages.orderDetailOrderCancelledHint);
   });

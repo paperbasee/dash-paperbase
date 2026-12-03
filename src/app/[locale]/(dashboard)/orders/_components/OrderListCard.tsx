@@ -13,6 +13,7 @@ import { ORDER_FLAG_BADGE, ORDER_STATUS_BADGE, UNREAD_CARD } from "@/lib/orders/
 import { cn } from "@/lib/utils";
 import type { Order } from "@/types";
 
+import { AbandonedCheckoutMark } from "./AbandonedCheckoutMark";
 import { FraudMark, isFraudRiskLevel } from "./FraudBadge";
 
 /**
@@ -129,7 +130,12 @@ export function OrderListCard({
           </p>
         ) : null}
 
-        {fraudLevel || flag || order.delivery_status !== "not_dispatched" || order.merchant_note || byAutopilot ? (
+        {fraudLevel ||
+        order.from_abandoned_checkout ||
+        flag ||
+        order.delivery_status !== "not_dispatched" ||
+        order.merchant_note ||
+        byAutopilot ? (
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {fraudLevel ? (
               <FraudMark
@@ -138,6 +144,7 @@ export function OrderListCard({
                 totalParcels={order.fraud_total_parcels}
               />
             ) : null}
+            {order.from_abandoned_checkout ? <AbandonedCheckoutMark /> : null}
             {flag ? (
               <span
                 className={cn(

@@ -16,6 +16,7 @@ import { ORDER_STATUS_BADGE } from "@/lib/orders/order-tones";
 import { cn } from "@/lib/utils";
 import type { Order } from "@/types";
 
+import { AbandonedCheckoutMark } from "../AbandonedCheckoutMark";
 import { CloseButton } from "../CloseButton";
 import type { FraudKeyTrouble } from "../FraudBadge";
 import { OrderFlagSelect, OrderStatusSelect } from "../OrderStatusSelect";
@@ -135,6 +136,11 @@ export function OrderView({
             {formatDashboardDateTime(order.created_at, locale)} ·{" "}
             {format.relativeTime(new Date(order.created_at), new Date())}
           </p>
+          {order.from_abandoned_checkout ? (
+            <p className="mt-2 flex">
+              <AbandonedCheckoutMark />
+            </p>
+          ) : null}
           {order.status === "cancelled" ? (
             <p className="mt-1 text-xs text-muted-foreground">{tPages("orderDetailOrderCancelledHint")}</p>
           ) : null}

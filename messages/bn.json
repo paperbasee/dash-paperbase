@@ -4347,6 +4347,8 @@
     "tryAgain": "অনুগ্রহ করে আবার চেষ্টা করুন।"
   },
   "orderView": {
+    "fromAbandoned": "অসমাপ্ত চেকআউট",
+    "fromAbandonedTitle": "আপনার টিম এই অর্ডারটি একটি অসমাপ্ত চেকআউট থেকে তৈরি করেছে",
     "openOrder": "অর্ডার {orderNumber} খুলুন",
     "closeOrder": "অর্ডার {orderNumber} বন্ধ করুন",
     "title": "অর্ডার #{orderNumber}",

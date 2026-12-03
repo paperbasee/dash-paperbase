@@ -164,6 +164,8 @@ export interface Order {
   /** Why the last courier send failed; empty while one runs or once one succeeds. */
   courier_dispatch_error?: string;
   dispatched_by_autopilot?: boolean;
+  /** The team made this order from an abandoned checkout (api 1.230.0). */
+  from_abandoned_checkout?: boolean;
   customer_confirmation_sent_at?: string | null;
   /**
    * When the order first reached each step (one order only, api 1.226.0): the open order's
