@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { onlineManager, QueriesObserver, QueryClient } from "@tanstack/react-query";
 import {
   createOrderEditorVariantsFailureReporter,
+  ensureOrderEditorVariants,
   invalidateOrderEditorVariants,
   orderEditorVariantsQueryKey,
   orderEditorVariantsQueryOptions,
@@ -320,5 +321,47 @@ describe("new order variants failure toasts", () => {
     expect(unreported([a])).toEqual([a]);
     expect(unreported([a, b])).toEqual([b]);
     expect(unreported([{ ...a, error: new Error("again"), errorUpdatedAt: 3 }])).toHaveLength(1);
+  });
+});
+
+// The Classic order pages (owner, 2026-12-04) start a product's variants loading on focus.
+describe("ensureOrderEditorVariants (the Classic order pages)", () => {
+  it("variant focus sweeps never fire a second request for loaded or loading products", async () => {
+    const counts: number[] = [];
+    for (const n of [3, 12]) {
+      const client = newClient();
+      const fake = createFakeVariantsApi();
+      const ids = productIds(n);
+      const sweep = () => ids.forEach((id) => ensureOrderEditorVariants(client, id, fake.http));
+      sweep();
+      sweep();
+      await flush();
+      sweep();
+      await fake.answerAll();
+      sweep();
+      await fake.answerAll();
+      counts.push(fake.get.mock.calls.length);
+    }
+    expect(counts[1]).toBe(counts[0]);
+  });
+
+  it("does not retry a failed product on later sweeps (empty list, one attempt)", async () => {
+    const client = newClient();
+    const fake = createFakeVariantsApi();
+    ensureOrderEditorVariants(client, "p1", fake.http);
+    ensureOrderEditorVariants(client, "p2", fake.http);
+    await flush();
+    fake.failAll();
+    await flush();
+    for (const id of ["p1", "p2"]) {
+      const state = client.getQueryState(orderEditorVariantsQueryKey(id));
+      expect(state?.status).toBe("error");
+      expect(state?.errorUpdatedAt).toBeGreaterThan(0);
+    }
+    const before = fake.get.mock.calls.length;
+    ensureOrderEditorVariants(client, "p1", fake.http);
+    ensureOrderEditorVariants(client, "p2", fake.http);
+    await flush();
+    expect(fake.get.mock.calls.length).toBe(before);
   });
 });

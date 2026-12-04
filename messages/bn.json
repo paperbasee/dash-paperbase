@@ -31,7 +31,9 @@
     "reviews": "রিভিউ",
     "supportTickets": "সাপোর্ট টিকিট",
     "supportTicketDetail": "সাপোর্ট টিকিট",
-    "trash": "ট্র্যাশ"
+    "trash": "ট্র্যাশ",
+    "orderNew": "নতুন অর্ডার",
+    "orderDetails": "অর্ডারের বিবরণ"
   },
   "common": {
     "loading": "লোড হচ্ছে…",
@@ -73,7 +75,8 @@
     "showLess": "কম দেখুন",
     "closeSearch": "সার্চ বন্ধ করুন",
     "userAvatar": "ব্যবহারকারীর ছবি",
-    "toastNetworkError": "Paperbase-এর সাথে যোগাযোগ করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।"
+    "toastNetworkError": "Paperbase-এর সাথে যোগাযোগ করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।",
+    "toastActionViewOrders": "অর্ডার দেখুন"
   },
   "nav": {
     "home": "হোম",
@@ -1603,7 +1606,55 @@
     "shippingRemoveOptionMessage": "এই এলাকার ক্রেতারা আর এটি দেখবেন না। অন্য এলাকায় থাকবে।",
     "shippingDeleteAreaTitle": "{area} মুছবেন?",
     "shippingDeleteAreaMessage": "এর ডেলিভারি অপশনগুলোও মুছে যাবে।",
-    "shippingRemove": "সরান"
+    "shippingRemove": "সরান",
+    "orderDetailActionLabel": "অবস্থা",
+    "orderDetailBillingAddress": "বিলিং ঠিকানা",
+    "orderDetailCustomerDescription": "তথ্যের বিবরণ",
+    "orderDetailFlagSelectLabel": "ফ্ল্যাগ",
+    "orderDetailGeneralInformation": "সাধারণ তথ্য",
+    "orderDetailNewTotalPreview": "নতুন মোট (অসংরক্ষিত প্রিভিউ)",
+    "orderDetailNotFound": "অর্ডার পাওয়া যায়নি।",
+    "orderDetailOrderNumber": "অর্ডার নম্বর",
+    "orderDetailOrderStatusCurrent": "বর্তমান",
+    "orderDetailOrderStatusTitle": "স্ট্যাটাস ও ফ্ল্যাগ",
+    "orderDetailPaymentDescription": "চূড়ান্ত পরিশোধের পরিমাণ",
+    "orderDetailPaymentMetaDescription": "গ্রাহক প্রদত্ত লেনদেনের তথ্য (যদি থাকে)।",
+    "orderDetailPaymentMetaTitle": "পেমেন্ট তথ্য",
+    "orderDetailPaymentProviderLabel": "পেমেন্ট মাধ্যম",
+    "orderDetailPaymentTitle": "পেমেন্ট",
+    "orderDetailProductCardDescription": "পণ্যের বিবরণ",
+    "orderDetailProductCardTitle": "পণ্য",
+    "orderDetailSameAsShipping": "শিপিং ঠিকানার মতো",
+    "orderDetailSavedPersisted": "সংরক্ষিত (সর্বশেষ)",
+    "orderDetailStatusChangeHint": "স্ট্যাটাস বা ফ্ল্যাগ পরিবর্তনের জন্য স্ট্যাটাস ও ফ্ল্যাগ কার্ড ব্যবহার করুন। অর্ডার নিশ্চিত হলে অর্ডার তালিকা থেকে কুরিয়ারে পাঠান।",
+    "orderDetailStatusUpdating": "আপডেট হচ্ছে…",
+    "orderDetailVerifyPaymentDescription": "গ্রাহকের লেনদেনের তথ্য পর্যালোচনা করুন এবং প্রি-পেমেন্ট নিশ্চিত বা প্রত্যাখ্যান করুন।",
+    "orderDetailVerifyPaymentTitle": "পেমেন্ট যাচাই করুন",
+    "orderFormFixHighlightedFields": "চিহ্নিত ঘরগুলো ঠিক করুন।",
+    "orderNewCreateFailed": "অর্ডার তৈরি করা যায়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।",
+    "orderNewDeliveryZone": "ডেলিভারি জোন",
+    "orderNewSelectZone": "ডেলিভারি জোন বেছে নিন",
+    "orderNewSelectZoneForPreview": "মোট হিসাবের জন্য ডেলিভারি জোন বেছে নিন।",
+    "orderNewShippingMethod": "শিপিং পদ্ধতি",
+    "orderNewShippingMethodAuto": "স্বয়ংক্রিয় (সবচেয়ে সস্তা)",
+    "orderNewVariantDefault": "ডিফল্ট",
+    "ordersListColDate": "তারিখ",
+    "ordersListColFraudCheck": "ফ্রড চেক",
+    "ordersListColOrderNumber": "অর্ডার #",
+    "ordersListColPayment": "পেমেন্ট",
+    "ordersListPreviewAria": "অর্ডার {orderNumber} এর সারাংশ দেখুন",
+    "ordersListSendCourierAria": "অর্ডার {orderNumber} কুরিয়ারে পাঠান",
+    "ordersPreviewDescription": "পণ্য, গ্রাহক ও শিপিং বিবরণ",
+    "ordersPreviewTitle": "অর্ডার {orderNumber}",
+    "toastDescOrderDataIncomplete": "এই অর্ডারের সাথে সম্পর্কিত কিছু ডেটা লোড হয়নি।",
+    "toastDescOrderFlagNotSaved": "অর্ডার ফ্ল্যাগ আপডেট করা যায়নি।",
+    "toastDescStatusNotUpdated": "এই অর্ডারের ওয়ার্কফ্লো ট্রানজিশন প্রয়োগ করা যায়নি।",
+    "toastTitleOrderDataIncomplete": "অর্ডারের তথ্য অসম্পূর্ণ",
+    "toastTitleOrderFlagNotSaved": "ফ্ল্যাগ সংরক্ষিত হয়নি",
+    "toastTitleStatusNotUpdated": "স্ট্যাটাস আপডেট হয়নি",
+    "ordersViewLabel": "অর্ডার পেজের ভিউ",
+    "ordersViewClassic": "ক্লাসিক",
+    "ordersViewSplit": "স্প্লিট"
   },
   "sidebar": {
     "expandSidebar": "সাইডবার প্রসারিত করুন",
@@ -4218,7 +4269,8 @@
     "blogEdit": "এই পোস্টের লেখা, ছবি বা ট্যাগ বদলান, অথবা প্রাইভেট করে দোকান থেকে সরিয়ে নিন।",
     "analytics": "আপনার বেছে নেওয়া দিনগুলোতে দোকানের হিসাব: বিক্রি, ভিজিটর, সবচেয়ে বিক্রি হওয়া পণ্য, জেলা, ডেলিভারি আর ক্রেতা, প্রতিটি আগের দিনগুলোর সাথে তুলনা করে।",
     "settings": "আপনার দোকানের সেটিংস: নাম আর চেহারা, পেমেন্ট, কুরিয়ার, আপনার টিম, নোটিফিকেশন আর আরও অনেক কিছু।",
-    "home": "এই মুহূর্তে কী আপনার অপেক্ষায়, আর আপনার বেছে নেওয়া দিনগুলোর অর্ডার। বিক্রির হিসাব অ্যানালিটিক্স পাতায়।"
+    "home": "এই মুহূর্তে কী আপনার অপেক্ষায়, আর আপনার বেছে নেওয়া দিনগুলোর অর্ডার। বিক্রির হিসাব অ্যানালিটিক্স পাতায়।",
+    "orderDetail": "এই অর্ডারের সবকিছু: কী কেনা হয়েছে, ক্রেতা, পেমেন্ট আর ডেলিভারি। এর স্ট্যাটাস আর ফ্ল্যাগ এখানেই বদলানো যায়।"
   },
   "pager": {
     "label": "তালিকার পাতা",
@@ -4346,7 +4398,11 @@
     "removed": "নোট মুছে ফেলা হয়েছে",
     "undo": "ফিরিয়ে আনুন",
     "notSaved": "নোট সংরক্ষণ হয়নি",
-    "tryAgain": "অনুগ্রহ করে আবার চেষ্টা করুন।"
+    "tryAgain": "অনুগ্রহ করে আবার চেষ্টা করুন।",
+    "add": "অর্ডার {orderNumber} এ নোট যোগ করুন",
+    "close": "নোট বন্ধ করুন",
+    "read": "অর্ডার {orderNumber} এর নোট পড়ুন",
+    "unsaved": "এখনো সংরক্ষণ হয়নি"
   },
   "orderView": {
     "fromAbandoned": "অসমাপ্ত চেকআউট",

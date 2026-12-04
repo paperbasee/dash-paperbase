@@ -31,7 +31,9 @@
     "reviews": "Reviews",
     "supportTickets": "Support tickets",
     "supportTicketDetail": "Support ticket",
-    "trash": "Trash"
+    "trash": "Trash",
+    "orderNew": "New order",
+    "orderDetails": "Order details"
   },
   "common": {
     "loading": "Loading…",
@@ -73,7 +75,8 @@
     "showLess": "Show less",
     "closeSearch": "Close search",
     "userAvatar": "User avatar",
-    "toastNetworkError": "Can't reach Paperbase. Check your internet connection and try again."
+    "toastNetworkError": "Can't reach Paperbase. Check your internet connection and try again.",
+    "toastActionViewOrders": "View orders"
   },
   "nav": {
     "home": "Home",
@@ -1603,7 +1606,55 @@
     "shippingRemoveOptionMessage": "Shoppers in this area will no longer see it. Other areas keep it.",
     "shippingDeleteAreaTitle": "Delete {area}?",
     "shippingDeleteAreaMessage": "Its delivery options go with it.",
-    "shippingRemove": "Remove"
+    "shippingRemove": "Remove",
+    "orderDetailActionLabel": "Action",
+    "orderDetailBillingAddress": "Billing address",
+    "orderDetailCustomerDescription": "Information detail",
+    "orderDetailFlagSelectLabel": "Flag",
+    "orderDetailGeneralInformation": "General information",
+    "orderDetailNewTotalPreview": "New total (unsaved preview)",
+    "orderDetailNotFound": "Order not found.",
+    "orderDetailOrderNumber": "Order number",
+    "orderDetailOrderStatusCurrent": "Current",
+    "orderDetailOrderStatusTitle": "Status & flags",
+    "orderDetailPaymentDescription": "Final payment amount",
+    "orderDetailPaymentMetaDescription": "Transaction details (when provided by the customer).",
+    "orderDetailPaymentMetaTitle": "Payment info",
+    "orderDetailPaymentProviderLabel": "Paid with",
+    "orderDetailPaymentTitle": "Payment",
+    "orderDetailProductCardDescription": "Product details",
+    "orderDetailProductCardTitle": "Product",
+    "orderDetailSameAsShipping": "Same as shipping address",
+    "orderDetailSavedPersisted": "Saved (last persisted)",
+    "orderDetailStatusChangeHint": "Use the Status & flags card to change status or flags. Send to courier from the orders list when the order is confirmed.",
+    "orderDetailStatusUpdating": "Updating…",
+    "orderDetailVerifyPaymentDescription": "Review the customer's transaction details and confirm or reject the prepayment.",
+    "orderDetailVerifyPaymentTitle": "Verify payment",
+    "orderFormFixHighlightedFields": "Please correct the highlighted fields.",
+    "orderNewCreateFailed": "Failed to create order. Check the details and try again.",
+    "orderNewDeliveryZone": "Delivery zone",
+    "orderNewSelectZone": "Select delivery zone",
+    "orderNewSelectZoneForPreview": "Select a delivery zone to calculate totals.",
+    "orderNewShippingMethod": "Shipping method",
+    "orderNewShippingMethodAuto": "Auto (cheapest rate)",
+    "orderNewVariantDefault": "Default",
+    "ordersListColDate": "Date",
+    "ordersListColFraudCheck": "Fraud Check",
+    "ordersListColOrderNumber": "Order #",
+    "ordersListColPayment": "Payment",
+    "ordersListPreviewAria": "View order summary for {orderNumber}",
+    "ordersListSendCourierAria": "Send order {orderNumber} to courier",
+    "ordersPreviewDescription": "Products, customer, and shipping details",
+    "ordersPreviewTitle": "Order {orderNumber}",
+    "toastDescOrderDataIncomplete": "Some related data failed to load alongside this order.",
+    "toastDescOrderFlagNotSaved": "The order flag could not be updated.",
+    "toastDescStatusNotUpdated": "The workflow transition could not be applied to this order.",
+    "toastTitleOrderDataIncomplete": "Order data incomplete",
+    "toastTitleOrderFlagNotSaved": "Flag not saved",
+    "toastTitleStatusNotUpdated": "Status not updated",
+    "ordersViewLabel": "Orders page view",
+    "ordersViewClassic": "Classic",
+    "ordersViewSplit": "Split"
   },
   "sidebar": {
     "expandSidebar": "Expand sidebar",
@@ -4218,7 +4269,8 @@
     "blogEdit": "Change this post's words, picture or tags, or make it private to take it off your shop.",
     "analytics": "Your shop's numbers for the days you pick: sales, visitors, best sellers, districts, delivery and customers, each compared with the days before.",
     "settings": "Your shop's settings: its name and look, payments, couriers, your team, notifications and more.",
-    "home": "What needs you right now, and the orders placed in the days you pick. Sales are on the Analytics page."
+    "home": "What needs you right now, and the orders placed in the days you pick. Sales are on the Analytics page.",
+    "orderDetail": "Everything about this order: what was bought, the customer, the payment and the delivery. Its status and flags can be changed here."
   },
   "pager": {
     "label": "List pages",
@@ -4346,7 +4398,11 @@
     "removed": "Note removed",
     "undo": "Undo",
     "notSaved": "Note not saved",
-    "tryAgain": "Please try again."
+    "tryAgain": "Please try again.",
+    "add": "Add a note to order {orderNumber}",
+    "close": "Close note",
+    "read": "Read the note on order {orderNumber}",
+    "unsaved": "Not saved yet"
   },
   "orderView": {
     "fromAbandoned": "Abandoned checkout",
