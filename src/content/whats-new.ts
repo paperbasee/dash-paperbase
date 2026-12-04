@@ -88,6 +88,21 @@ export const WHATS_NEW_MAX_ENTRIES = 30;
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
+    id: "2026-12-04-classic-orders-list",
+    date: "2026-12-04",
+    version: "4.218.0",
+    tag: "new",
+    title: {
+      en: "Choose your Orders page: Classic or Split",
+      bn: "অর্ডার পেজ বেছে নিন: ক্লাসিক বা স্প্লিট",
+    },
+    body: {
+      en: "The Orders page has a Classic | Split switch at the top. Classic is the order list you knew: the table, the eye button's quick look, and each order opened and edited on its own page. Your choice stays on this browser.",
+      bn: "অর্ডার পেজের ওপরে এখন ক্লাসিক | স্প্লিট বেছে নেওয়ার সুইচ আছে। ক্লাসিক হলো আগের চেনা অর্ডার তালিকা: টেবিল, চোখের বোতামে এক নজরে দেখা, আর প্রতিটি অর্ডার নিজের পেজে খুলে এডিট করা। আপনার পছন্দ এই ব্রাউজারে মনে থাকে।",
+    },
+    href: "/orders",
+  },
+  {
     id: "2026-12-04-invited-people-join-your-shop",
     date: "2026-12-04",
     version: "4.217.5",
@@ -510,21 +525,6 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
     body: {
       en: "A plan now runs exactly 30 days (a yearly one, 365) and ends at the same minute it started, and your shop closes to shoppers that moment: no extra day, no waiting while a payment is checked. Pay before then: a payment approved before the end starts your next period exactly at it, and we email you 3 days and 1 day before. A plan you already have keeps its last day in full and ends at midnight after it.",
       bn: "প্ল্যান এখন ঠিক ৩০ দিন চলে (বছরের প্ল্যান ৩৬৫ দিন), যে মিনিটে শুরু ঠিক সেই মিনিটে শেষ হয়, আর তখনই আপনার শপ ক্রেতাদের জন্য বন্ধ হয়ে যায়: বাড়তি কোনো দিন নেই, পেমেন্ট যাচাইয়ের অপেক্ষাতেও খোলা থাকে না। তার আগেই পেমেন্ট করুন: শেষ হওয়ার আগে অনুমোদিত পেমেন্টে পরের মেয়াদ ঠিক তখনই শুরু হয়, আর শেষ হওয়ার ৩ দিন ও ১ দিন আগে আমরা ইমেইলে জানাই। আপনার এখনকার প্ল্যান তার শেষ দিনটা পুরো পায়, সেই রাত ১২টায় শেষ হয়।",
-    },
-    href: "/settings?tab=billing",
-  },
-  {
-    id: "2026-11-05-payments-being-checked",
-    date: "2026-11-05",
-    version: "4.195.0",
-    tag: "improved",
-    title: {
-      en: "Clearer while we check your payment",
-      bn: "পেমেন্ট যাচাইয়ের সময় আরও পরিষ্কার",
-    },
-    body: {
-      en: "While we check a payment you sent, Billing says so instead of offering Pay again, and if a payment can't start it now tells you why. A payment sent before your plan ends keeps your shop open for up to 3 days while we check it.",
-      bn: "আপনার পাঠানো পেমেন্ট যাচাই করার সময় বিলিং এখন সেটাই দেখায়, আবার পেমেন্ট করতে বলে না। কোনো পেমেন্ট শুরু না হলে এখন কারণটাও জানায়। প্ল্যান শেষ হওয়ার আগে পাঠানো পেমেন্ট যাচাইয়ের সময় আপনার শপ সর্বোচ্চ ৩ দিন খোলা রাখে।",
     },
     href: "/settings?tab=billing",
   },
