@@ -20,7 +20,7 @@ function Choices({ current }: { current: OrdersView }) {
       aria-pressed={view === current}
       disabled={pending || view === current}
       className={cn(
-        "px-3 py-2 text-sm font-semibold transition",
+        "flex items-center rounded-button-sm px-3 text-sm font-semibold transition",
         view === current
           ? "bg-primary text-primary-foreground"
           : "text-foreground hover:bg-muted disabled:opacity-50",
@@ -42,7 +42,8 @@ export function OrdersViewSwitch({ current }: { current: OrdersView }) {
       action={setOrdersView}
       role="group"
       aria-label={t("ordersViewLabel")}
-      className="inline-flex overflow-hidden rounded-card border border-border bg-card"
+      // The buttons sit inside a bordered box, the filter button's border (owner, 2026-12-04).
+      className="inline-flex h-9 gap-1 rounded-card border border-border-subtle bg-background p-1"
     >
       <Choices current={current} />
     </form>
