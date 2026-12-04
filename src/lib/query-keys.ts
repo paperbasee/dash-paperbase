@@ -16,7 +16,7 @@ export const teamRolesQueryKey = ["team", "roles"] as const;
 export const teamMembersQueryKey = ["team", "members"] as const;
 export const teamInvitesQueryKey = ["team", "invites"] as const;
 
-export const systemNotificationActiveQueryKey = ["system-notifications", "active"] as const;
+export const noticesQueryKey = ["system-notifications"] as const;
 
 export const inventoryCountsQueryKey = ["inventory", "counts"] as const;
 

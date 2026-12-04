@@ -17,7 +17,6 @@ import { PageAccessGate } from "@/components/navigation/PageAccessGate";
 import { usePermissions } from "@/context/PermissionsContext";
 import Sidebar, { SidebarContent } from "@/components/Sidebar";
 import MobileNavBar from "@/components/MobileNavBar";
-import SystemNotificationBanner from "@/components/system/SystemNotificationBanner";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -348,11 +347,6 @@ export default function DashboardLayoutClient({
             className="md:flex md:min-h-0 md:flex-1 md:overflow-hidden"
             style={{ "--subscription-banner-offset": subscriptionBannerOffset } as CSSProperties}
           >
-            <SystemNotificationBanner
-              placement="mobileFlow"
-              className="md:hidden"
-            />
-
             <SidebarDataProvider>
             <div className="md:flex md:min-h-0 md:flex-1 md:overflow-hidden md:w-full">
             <Sidebar
@@ -398,7 +392,6 @@ export default function DashboardLayoutClient({
                 <SidebarContent
                   collapsed={false}
                   onNavigate={() => setMobileOpen(false)}
-                  showSystemNotification={false}
                 />
               </SheetContent>
             </Sheet>

@@ -56,7 +56,6 @@ import {
   type ThemePreference,
 } from "@/lib/theme";
 import { runThemeTransition } from "@/lib/theme-transition/transition";
-import SystemNotificationBanner from "@/components/system/SystemNotificationBanner";
 import AppSidebarNav from "@/components/sidebar/AppSidebarNav";
 import { SidebarShopLinks } from "@/components/sidebar/SidebarShopLinks";
 import { UserMenuBody } from "@/components/sidebar/UserMenuBody";
@@ -93,13 +92,11 @@ function SidebarContent({
   collapsed,
   onNavigate,
   onToggle,
-  showSystemNotification = true,
   navVariant = "app",
 }: {
   collapsed: boolean;
   onNavigate?: () => void;
   onToggle?: () => void;
-  showSystemNotification?: boolean;
   navVariant?: SidebarNavVariant;
 }) {
   const expandIfCollapsed = useCallback(() => {
@@ -489,12 +486,6 @@ function SidebarContent({
           settingsActive={isSettingsRoute}
           onNavigate={handleLinkClick}
         />
-      )}
-
-      {showSystemNotification && !collapsed && (
-        <div className="shrink-0 px-4 pb-3">
-          <SystemNotificationBanner placement="sidebar" />
-        </div>
       )}
 
       {/* User menu — when collapsed, keep padding tight so the avatar stays circular (w-16 minus padding). */}

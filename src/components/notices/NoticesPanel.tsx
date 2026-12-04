@@ -11,17 +11,17 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import type { Notice, NoticeLevel } from "@/content/notices";
+import type { Notice, NoticeLevel } from "@/lib/api/notices";
 import { formatWhatsNewDate } from "@/lib/whats-new/unread";
 import { cn } from "@/lib/utils";
 
 const LEVEL_CHIP: Record<NoticeLevel, string> = {
-  info: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  important: "border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  normal: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
+  important: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300",
 };
 
 const LEVEL_LABEL_KEY = {
-  info: "levelInfo",
+  normal: "levelNormal",
   important: "levelImportant",
 } as const satisfies Record<NoticeLevel, string>;
 
@@ -76,9 +76,9 @@ export default function NoticesPanel({ open, onOpenChange, notices, newIds }: No
           ) : (
             <ol className="divide-y divide-border">
               {notices.map((notice) => {
-                const titleId = `${descriptionId}-${notice.id}`;
+                const titleId = `${descriptionId}-${notice.public_id}`;
                 return (
-                  <li key={notice.id} className="px-4 py-4">
+                  <li key={notice.public_id} className="px-4 py-4">
                     <article aria-labelledby={titleId}>
                       <div className="flex flex-wrap items-center gap-2">
                         <span
@@ -89,7 +89,7 @@ export default function NoticesPanel({ open, onOpenChange, notices, newIds }: No
                         >
                           {tNotices(LEVEL_LABEL_KEY[notice.level])}
                         </span>
-                        {newIds.has(notice.id) ? (
+                        {newIds.has(notice.public_id) ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
                             <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden />
                             {tNotices("unreadMarker")}
@@ -103,7 +103,7 @@ export default function NoticesPanel({ open, onOpenChange, notices, newIds }: No
                         {notice.title[lang]}
                       </h3>
                       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                        {notice.body[lang]}
+                        {notice.message[lang]}
                       </p>
                     </article>
                   </li>

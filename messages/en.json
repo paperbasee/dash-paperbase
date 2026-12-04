@@ -1724,7 +1724,7 @@
     "bellUnreadAria": "Notices, unread notice",
     "panelTitle": "Notices",
     "panelDescription": "Messages from the Paperbase team, newest first.",
-    "levelInfo": "Notice",
+    "levelNormal": "Notice",
     "levelImportant": "Important",
     "unreadMarker": "New",
     "empty": "No notices yet.",
@@ -1734,9 +1734,6 @@
     "openMenu": "Open menu",
     "searchAria": "Search",
     "activitiesAria": "Activities"
-  },
-  "systemBanner": {
-    "dismissAria": "Dismiss announcement"
   },
   "sheet": {
     "navigationMenu": "Navigation menu"

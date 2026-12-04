@@ -1724,7 +1724,7 @@
     "bellUnreadAria": "নোটিশ, নতুন নোটিশ পড়া বাকি",
     "panelTitle": "নোটিশ",
     "panelDescription": "Paperbase টিমের বার্তা, নতুনগুলো আগে।",
-    "levelInfo": "নোটিশ",
+    "levelNormal": "নোটিশ",
     "levelImportant": "গুরুত্বপূর্ণ",
     "unreadMarker": "নতুন",
     "empty": "এখনও কোনো নোটিশ নেই।",
@@ -1734,9 +1734,6 @@
     "openMenu": "মেনু খুলুন",
     "searchAria": "খোঁজ",
     "activitiesAria": "কার্যকলাপ"
-  },
-  "systemBanner": {
-    "dismissAria": "ঘোষণা বন্ধ করুন"
   },
   "sheet": {
     "navigationMenu": "নেভিগেশন মেনু"
