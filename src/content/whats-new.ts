@@ -90,15 +90,15 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
     id: "2026-12-04-notices",
     date: "2026-12-04",
-    version: "4.219.0",
+    version: "4.219.1",
     tag: "new",
     title: {
       en: "Notices from Paperbase",
       bn: "Paperbase-এর নোটিশ",
     },
     body: {
-      en: "A bell beside Activities in the top bar opens notices from the Paperbase team. A green dot shows when there is one you haven't read.",
-      bn: "ওপরের বারে কার্যকলাপের পাশের ঘণ্টা আইকনে Paperbase টিমের নোটিশ খোলে। না-পড়া নোটিশ থাকলে একটি সবুজ বিন্দু দেখা যায়।",
+      en: "A siren beside Activities in the top bar opens notices from the Paperbase team. A glowing dot shows when there is one you haven't read: red for an important notice.",
+      bn: "ওপরের বারে কার্যকলাপের পাশের সাইরেন আইকনে Paperbase টিমের নোটিশ খোলে। না-পড়া নোটিশ থাকলে একটি জ্বলজ্বলে বিন্দু দেখা যায়: গুরুত্বপূর্ণ নোটিশে লাল।",
     },
   },
   {
