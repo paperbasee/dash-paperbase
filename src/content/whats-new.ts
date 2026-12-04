@@ -88,9 +88,9 @@ export const WHATS_NEW_MAX_ENTRIES = 30;
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
-    id: "2026-12-06-invited-people-join-your-shop",
-    date: "2026-12-06",
-    version: "4.217.4",
+    id: "2026-12-04-invited-people-join-your-shop",
+    date: "2026-12-04",
+    version: "4.217.5",
     tag: "fixed",
     title: {
       en: "People you invite join your shop right away",
@@ -103,8 +103,8 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
     href: "/settings?tab=team",
   },
   {
-    id: "2026-12-06-returning-shoppers-in-abandoned-checkouts",
-    date: "2026-12-06",
+    id: "2026-12-04-returning-shoppers-in-abandoned-checkouts",
+    date: "2026-12-04",
     version: "4.217.2",
     tag: "fixed",
     title: {
@@ -118,8 +118,8 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
     href: "/orders/abandoned",
   },
   {
-    id: "2026-12-06-abandoned-checkout-orders-say-so",
-    date: "2026-12-06",
+    id: "2026-12-04-abandoned-checkout-orders-say-so",
+    date: "2026-12-04",
     version: "4.217.0",
     tag: "new",
     title: {
@@ -133,8 +133,8 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
     href: "/orders",
   },
   {
-    id: "2026-12-06-add-order-beside-your-orders",
-    date: "2026-12-06",
+    id: "2026-12-04-add-order-beside-your-orders",
+    date: "2026-12-04",
     version: "4.216.0",
     tag: "improved",
     title: {
@@ -148,8 +148,8 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
     href: "/orders",
   },
   {
-    id: "2026-12-06-easier-order-editing",
-    date: "2026-12-06",
+    id: "2026-12-04-easier-order-editing",
+    date: "2026-12-04",
     version: "4.214.0",
     tag: "improved",
     title: {
@@ -163,8 +163,8 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
     href: "/orders",
   },
   {
-    id: "2026-12-06-simpler-shipping-settings",
-    date: "2026-12-06",
+    id: "2026-12-04-simpler-shipping-settings",
+    date: "2026-12-04",
     version: "4.214.0",
     tag: "improved",
     title: {
@@ -178,8 +178,8 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
     href: "/settings?tab=shipping",
   },
   {
-    id: "2026-12-06-order-history",
-    date: "2026-12-06",
+    id: "2026-12-04-order-history",
+    date: "2026-12-04",
     version: "4.213.0",
     tag: "new",
     title: {
