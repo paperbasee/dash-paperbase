@@ -1719,6 +1719,17 @@
     "menuUpdatesMany": "{max, number}+ new updates",
     "menuUpToDate": "You're up to date"
   },
+  "notices": {
+    "bellAria": "Notices",
+    "bellUnreadAria": "Notices, unread notice",
+    "panelTitle": "Notices",
+    "panelDescription": "Messages from the Paperbase team, newest first.",
+    "levelInfo": "Notice",
+    "levelImportant": "Important",
+    "unreadMarker": "New",
+    "empty": "No notices yet.",
+    "close": "Close notices"
+  },
   "mobileNav": {
     "openMenu": "Open menu",
     "searchAria": "Search",

@@ -38,6 +38,7 @@ import SubscriptionAccessBlock from "@/components/auth/SubscriptionAccessBlock";
 import PaymentSubmittedAwaitingBanner from "@/components/auth/PaymentSubmittedAwaitingBanner";
 import SubscriptionExpirationBanner from "@/components/auth/SubscriptionExpirationBanner";
 import { TopLoadingBar } from "@/components/TopLoadingBar";
+import NoticesBell from "@/components/notices/NoticesBell";
 import { DashboardRefreshProvider } from "@/context/DashboardRefreshContext";
 import { useStoreSocket } from "@/hooks/useStoreSocket";
 import { THEME_EDITOR_HREF } from "@/lib/theme-editor/access";
@@ -370,7 +371,8 @@ export default function DashboardLayoutClient({
 
               <div className="sticky top-[var(--subscription-banner-offset,0px)] z-30 hidden h-[var(--header-height)] shrink-0 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:static md:block md:shrink-0">
                 <div className={cn(contentContainerClass, "flex h-full items-center justify-end")}>
-                  <div className="flex items-center">
+                  <div className="flex items-center gap-1">
+                    <NoticesBell />
                     <ActivitiesLink label={tDashboard("activitiesAria")} />
                   </div>
                 </div>

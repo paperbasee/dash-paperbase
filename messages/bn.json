@@ -1719,6 +1719,17 @@
     "menuUpdatesMany": "{max, number}+ নতুন আপডেট",
     "menuUpToDate": "সব দেখা হয়েছে"
   },
+  "notices": {
+    "bellAria": "নোটিশ",
+    "bellUnreadAria": "নোটিশ, নতুন নোটিশ পড়া বাকি",
+    "panelTitle": "নোটিশ",
+    "panelDescription": "Paperbase টিমের বার্তা, নতুনগুলো আগে।",
+    "levelInfo": "নোটিশ",
+    "levelImportant": "গুরুত্বপূর্ণ",
+    "unreadMarker": "নতুন",
+    "empty": "এখনও কোনো নোটিশ নেই।",
+    "close": "নোটিশ বন্ধ করুন"
+  },
   "mobileNav": {
     "openMenu": "মেনু খুলুন",
     "searchAria": "খোঁজ",

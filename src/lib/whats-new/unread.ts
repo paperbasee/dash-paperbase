@@ -1,5 +1,6 @@
 /**
- * Unread tracking for the What's new panel.
+ * Unread tracking for the What's new panel (and the notices bell, which passes its own
+ * storage key to `readLastSeen` / `writeLastSeen`).
  *
  * We remember, per signed-in user and per browser, the id of the newest entry that user has
  * seen. Everything above that id in the (newest-first) list is unread. Storage can be missing
@@ -31,12 +32,13 @@ export function whatsNewStorageKey(userId: string): string {
 export function readLastSeen(
   getStorage: () => StorageLike | null | undefined,
   userId: string | null | undefined,
+  keyFor: (userId: string) => string = whatsNewStorageKey,
 ): LastSeen {
   if (!userId) return { kind: "blocked" };
   try {
     const storage = getStorage();
     if (!storage) return { kind: "blocked" };
-    const id = storage.getItem(whatsNewStorageKey(userId));
+    const id = storage.getItem(keyFor(userId));
     return { kind: "ok", id: id || null };
   } catch {
     return { kind: "blocked" };
@@ -48,12 +50,13 @@ export function writeLastSeen(
   getStorage: () => StorageLike | null | undefined,
   userId: string | null | undefined,
   id: string,
+  keyFor: (userId: string) => string = whatsNewStorageKey,
 ): boolean {
   if (!userId) return false;
   try {
     const storage = getStorage();
     if (!storage) return false;
-    storage.setItem(whatsNewStorageKey(userId), id);
+    storage.setItem(keyFor(userId), id);
     return true;
   } catch {
     return false;

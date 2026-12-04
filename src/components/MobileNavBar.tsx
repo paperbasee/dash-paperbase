@@ -5,6 +5,7 @@ import { History, Menu, Search } from "lucide-react";
 import { DeferredNavLink } from "@/components/navigation/DeferredNavLink";
 import { useSearchModal } from "@/context/SearchModalContext";
 import { Button } from "@/components/ui/button";
+import NoticesBell from "@/components/notices/NoticesBell";
 import { cn } from "@/lib/utils";
 
 interface MobileNavBarProps {
@@ -41,6 +42,7 @@ export default function MobileNavBar({ onMenuClick }: MobileNavBarProps) {
         >
           <Search className="size-5" />
         </Button>
+        <NoticesBell />
         <Button
           variant="ghost"
           size="icon"
