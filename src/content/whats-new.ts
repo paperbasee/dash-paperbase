@@ -90,7 +90,7 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
     id: "2026-12-04-notices",
     date: "2026-12-04",
-    version: "4.220.0",
+    version: "4.220.1",
     tag: "new",
     title: {
       en: "Notices from Paperbase",
