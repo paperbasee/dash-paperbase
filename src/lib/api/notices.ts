@@ -49,6 +49,12 @@ export function parseNotices(data: unknown): Notice[] {
   return data.map(asNotice).filter((n): n is Notice => n !== null);
 }
 
+/**
+ * Never saved in the browser's query cache: a notice added in admin shows on the next page load,
+ * and a saved empty list cannot hide it.
+ */
+export const noticesQueryMeta = { persist: false } as const;
+
 /** GET system-notifications/ — every switched-on notice, newest first. */
 export async function getNotices(): Promise<Notice[]> {
   const { data } = await api.get<unknown>("system-notifications/");

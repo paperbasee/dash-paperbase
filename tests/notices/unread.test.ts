@@ -61,3 +61,13 @@ describe("parseNotices", () => {
     expect(parseNotices({ results: [] })).toEqual([]);
   });
 });
+
+describe("the notices are never kept in the browser", () => {
+  it("is left out of the saved query cache, so a reload asks the API again", async () => {
+    const { noticesQueryMeta } = await import("@/lib/api/notices");
+    const { shouldPersistQuery } = await import("@/lib/queryPersister");
+    const loaded = { state: { status: "success" }, meta: noticesQueryMeta };
+    expect(shouldPersistQuery(loaded as never)).toBe(false);
+    expect(shouldPersistQuery({ ...loaded, meta: undefined } as never)).toBe(true);
+  });
+});

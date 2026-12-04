@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SirenIcon } from "@phosphor-icons/react";
 import NoticesPanel from "@/components/notices/NoticesPanel";
 import { NAV_ICON_WEIGHT } from "@/components/sidebar/nav-icons";
-import { getNotices, markNoticesOpened, type NoticeLevel } from "@/lib/api/notices";
+import { getNotices, markNoticesOpened, noticesQueryMeta, type NoticeLevel } from "@/lib/api/notices";
 import { dotLevel } from "@/lib/notices/unread";
 import { noticesQueryKey } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
@@ -32,22 +32,30 @@ export default function NoticesBell({ className }: { className?: string }) {
     queryKey: noticesQueryKey,
     queryFn: getNotices,
     staleTime: STALE_MS,
+    meta: noticesQueryMeta,
   });
-  const opened = useMutation({
-    mutationFn: markNoticesOpened,
-    onSuccess: (fresh) => queryClient.setQueryData(noticesQueryKey, fresh),
-  });
-
-  const level = dotLevel(notices);
-
   const [open, setOpen] = useState(false);
   /** Notices that were unread when the panel opened; kept until it closes. */
   const [newIds, setNewIds] = useState<ReadonlySet<string>>(() => new Set());
 
+  const opened = useMutation({
+    mutationFn: markNoticesOpened,
+    onSuccess: (fresh) => {
+      // A notice this tab had not loaded yet is new to this person too.
+      const known = new Set(notices.map((n) => n.public_id));
+      const arrived = fresh.filter((n) => !known.has(n.public_id)).map((n) => n.public_id);
+      if (arrived.length > 0) setNewIds((ids) => new Set([...ids, ...arrived]));
+      queryClient.setQueryData(noticesQueryKey, fresh);
+    },
+  });
+
+  const level = dotLevel(notices);
+
   const openPanel = useCallback(() => {
     setNewIds(new Set(notices.filter((n) => n.unread).map((n) => n.public_id)));
     setOpen(true);
-    if (notices.length > 0) opened.mutate();
+    // Always: the answer is the list as it stands now, so the panel never shows an old one.
+    opened.mutate();
   }, [notices, opened]);
 
   return (
