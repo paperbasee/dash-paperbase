@@ -88,9 +88,9 @@ export const WHATS_NEW_MAX_ENTRIES = 30;
 
 export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
   {
-    id: "2026-12-05-orders-on-your-phone",
-    date: "2026-12-05",
-    version: "4.212.1",
+    id: "2026-12-04-orders-on-your-phone",
+    date: "2026-12-04",
+    version: "4.212.2",
     tag: "improved",
     title: {
       en: "Who ordered comes first on an open order",
@@ -103,8 +103,8 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
     href: "/orders",
   },
   {
-    id: "2026-12-05-new-orders-stand-out",
-    date: "2026-12-05",
+    id: "2026-12-04-new-orders-stand-out",
+    date: "2026-12-04",
     version: "4.211.0",
     tag: "improved",
     title: {
@@ -118,8 +118,8 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
     href: "/orders",
   },
   {
-    id: "2026-12-05-wallet-colours-on-orders",
-    date: "2026-12-05",
+    id: "2026-12-04-wallet-colours-on-orders",
+    date: "2026-12-04",
     version: "4.210.0",
     tag: "improved",
     title: {
@@ -133,8 +133,8 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
     href: "/orders",
   },
   {
-    id: "2026-12-05-orders-side-by-side",
-    date: "2026-12-05",
+    id: "2026-12-04-orders-side-by-side",
+    date: "2026-12-04",
     version: "4.209.2",
     tag: "new",
     title: {
@@ -148,8 +148,8 @@ export const WHATS_NEW_ENTRIES: readonly WhatsNewEntry[] = [
     href: "/orders",
   },
   {
-    id: "2026-12-05-custom-plans-on-billing",
-    date: "2026-12-05",
+    id: "2026-12-04-custom-plans-on-billing",
+    date: "2026-12-04",
     version: "4.208.0",
     tag: "new",
     title: {
