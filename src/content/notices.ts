@@ -1,5 +1,5 @@
 /**
- * Notices: messages from Paperbase to every merchant, shown under the bell in the
+ * Notices: messages from Paperbase to every merchant, shown under the siren in the
  * dashboard's top bar (beside Activities). Static text, no API: a new notice ships with
  * the next dashboard release, like a What's new entry.
  *
@@ -10,7 +10,8 @@
  *   shipped one: the bell's dot compares the newest id with the one a merchant last saw.
  * - `date` is the day the notice reaches merchants (YYYY-MM-DD). A notice written ahead
  *   of its release takes the release day, and its id moves with it.
- * - `level`: "info" (blue "Notice" label) or "important" (amber "Important" label).
+ * - `level`: "info" (blue "Notice" label, blue dot) or "important" (amber "Important" label;
+ *   the siren's dot glows red while one is unread).
  * - Write `en` and natural Bangla `bn` (the dashboard's word for shop is দোকান). Plain,
  *   formal words; no code.
  * - Run `npx vitest run tests/notices` before committing.

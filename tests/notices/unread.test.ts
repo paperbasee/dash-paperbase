@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { NOTICES } from "@/content/notices";
-import { noticesStorageKey } from "@/lib/notices/unread";
+import { noticesStorageKey, unreadLevel } from "@/lib/notices/unread";
 import {
   computeUnread,
   readLastSeen,
@@ -64,5 +64,25 @@ describe("notices unread dot", () => {
 
   it("shows the dot for the shipped notices to someone who has seen none", () => {
     expect(computeUnread(NOTICES, { kind: "ok", id: null }).hasUnread).toBe(NOTICES.length > 0);
+  });
+});
+
+describe("the dot's colour follows the unread notices' priority", () => {
+  const NOTICES_BY_LEVEL = [
+    { id: "c-newest", level: "info" as const },
+    { id: "b-middle", level: "important" as const },
+    { id: "a-oldest", level: "info" as const },
+  ];
+
+  it("is important when any unread notice is important", () => {
+    expect(unreadLevel(NOTICES_BY_LEVEL, new Set(["c-newest", "b-middle"]))).toBe("important");
+  });
+
+  it("is info when every unread notice is info", () => {
+    expect(unreadLevel(NOTICES_BY_LEVEL, new Set(["c-newest"]))).toBe("info");
+  });
+
+  it("is null when nothing is unread", () => {
+    expect(unreadLevel(NOTICES_BY_LEVEL, new Set())).toBeNull();
   });
 });

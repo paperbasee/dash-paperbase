@@ -2,17 +2,18 @@
 
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import { Bell } from "lucide-react";
+import { SirenIcon } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
-import { NOTICES } from "@/content/notices";
+import { NOTICES, type NoticeLevel } from "@/content/notices";
 import NoticesPanel from "@/components/notices/NoticesPanel";
-import { NOTICES_SEEN_EVENT, noticesStorageKey } from "@/lib/notices/unread";
+import { NOTICES_SEEN_EVENT, noticesStorageKey, unreadLevel } from "@/lib/notices/unread";
 import {
   computeUnread,
   readLastSeen,
   writeLastSeen,
   type LastSeen,
 } from "@/lib/whats-new/unread";
+import { NAV_ICON_WEIGHT } from "@/components/sidebar/nav-icons";
 import { cn } from "@/lib/utils";
 
 const getLocalStorage = () => window.localStorage;
@@ -34,9 +35,16 @@ function toLastSeen(snapshot: Snapshot): LastSeen {
   return snapshot === BLOCKED ? { kind: "blocked" } : { kind: "ok", id: snapshot };
 }
 
+/** Glowing dot colours: red for an unread important notice, blue for info only. */
+const DOT: Record<NoticeLevel, { core: string; glow: string }> = {
+  important: { core: "bg-red-500 shadow-[0_0_6px_2px_rgb(239_68_68/0.7)]", glow: "bg-red-500" },
+  info: { core: "bg-sky-500 shadow-[0_0_6px_2px_rgb(14_165_233/0.6)]", glow: "bg-sky-500" },
+};
+
 /**
- * The top bar's notices bell (desktop header and phone bar), beside Activities. A green dot
- * while the newest notice is unread; clicking opens the notices panel and clears the dot.
+ * The top bar's notices siren (desktop header and phone bar), beside Activities. A glowing,
+ * pulsing dot while a notice is unread, coloured by its priority; clicking opens the notices
+ * panel and clears the dot.
  */
 export default function NoticesBell({ className }: { className?: string }) {
   const tNotices = useTranslations("notices");
@@ -53,7 +61,10 @@ export default function NoticesBell({ className }: { className?: string }) {
     () => BLOCKED,
   );
 
-  const { hasUnread } = useMemo(() => computeUnread(NOTICES, toLastSeen(snapshot)), [snapshot]);
+  const dotLevel = useMemo(
+    () => unreadLevel(NOTICES, computeUnread(NOTICES, toLastSeen(snapshot)).newIds),
+    [snapshot],
+  );
 
   const [open, setOpen] = useState(false);
   /** Notices that were unread when the panel opened; kept until it closes. */
@@ -76,18 +87,28 @@ export default function NoticesBell({ className }: { className?: string }) {
       <button
         type="button"
         onClick={openPanel}
-        aria-label={hasUnread ? tNotices("bellUnreadAria") : tNotices("bellAria")}
+        aria-label={dotLevel ? tNotices("bellUnreadAria") : tNotices("bellAria")}
         className={cn(
           "relative inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
           className,
         )}
       >
-        <Bell className="size-5" aria-hidden />
-        {hasUnread ? (
-          <span
-            className="absolute right-2 top-2 size-2 rounded-full bg-emerald-500 ring-2 ring-background"
-            aria-hidden
-          />
+        <SirenIcon weight={NAV_ICON_WEIGHT} className="size-5" aria-hidden />
+        {dotLevel ? (
+          <span className="absolute right-1.5 top-1.5 flex size-2" aria-hidden>
+            <span
+              className={cn(
+                "absolute inline-flex size-full rounded-full opacity-75 motion-safe:animate-ping",
+                DOT[dotLevel].glow,
+              )}
+            />
+            <span
+              className={cn(
+                "relative inline-flex size-2 rounded-full ring-2 ring-background",
+                DOT[dotLevel].core,
+              )}
+            />
+          </span>
         ) : null}
       </button>
       <NoticesPanel open={open} onOpenChange={setOpen} notices={NOTICES} newIds={newIds} />
